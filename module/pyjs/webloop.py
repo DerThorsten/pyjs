@@ -12,17 +12,29 @@
 
 import asyncio
 import collections
+import concurrent.futures
 import contextvars
 import os
 import sys
+import threading
 import time
 import traceback
 from typing import Callable
 import js
 from typing import Any, Dict, List, Tuple, Union
 
+import pyjs_core
+
 from .core import _module, can_run_sync, jspi_enabled, run_sync
 from .ffi import create_proxy
+
+# a runtime with threads (python built with pthreads)
+_THREADS = bool(getattr(getattr(sys, "_emscripten_info", None), "pthreads", False))
+
+
+def _in_thread() -> bool:
+    """the caller is a Python thread other than the main one"""
+    return threading.current_thread() is not threading.main_thread()
 
 # (what `from pyjs.webloop import *` in pyjs/__init__.py makes available as
 # `pyjs.<name>`: without this list every import above would be a public
@@ -182,6 +194,10 @@ class WebLoop(asyncio.AbstractEventLoop):
         # task steps may suspend (pyjs.run_sync)
         self._promising = jspi_enabled()
         self._macrotask_queue = _MacrotaskQueue() if _MacrotaskQueue.is_supported() else None
+        # the thread this loop belongs to (call_soon_threadsafe), and the
+        # threads of run_in_executor (created when first needed)
+        self._thread = pyjs_core._thread_id()
+        self._executor = None
 
     def get_debug(self):
         return False
@@ -302,9 +318,16 @@ class WebLoop(asyncio.AbstractEventLoop):
     ):
         """Like ``call_soon()``, but thread-safe.
 
-        We have no threads so everything is "thread safe", and we just use ``call_soon``.
+        From the loop's own thread this is ``call_soon``. Another thread
+        (a runtime with threads) cannot schedule on this thread's browser
+        event loop itself: it sends the request over, and ``call_soon`` runs
+        here when this thread is back in its event loop.
         """
-        return self.call_soon(callback, *args, context=context)
+        if pyjs_core._thread_id() == self._thread:
+            return self.call_soon(callback, *args, context=context)
+        h = asyncio.Handle(callback, args, self, context=context)
+        pyjs_core._call_on_thread(self._thread, lambda: h.cancelled() or self.call_soon(h._run))
+        return h
 
     def call_later(
         self,
@@ -390,7 +413,17 @@ class WebLoop(asyncio.AbstractEventLoop):
         to make the executor, but if we actually try to submit any functions to
         it, it will try to create a thread and throw an error. Best we can do is
         to run func(args) in this thread and stick the result into a future.
+
+        In a runtime with threads it does run in a thread (of `executor`, or
+        of a pool of this loop), and the future is resolved through
+        `call_soon_threadsafe`.
         """
+        if _THREADS:
+            if executor is None:
+                if self._executor is None:
+                    self._executor = concurrent.futures.ThreadPoolExecutor(thread_name_prefix="asyncio")
+                executor = self._executor
+            return asyncio.wrap_future(executor.submit(func, *args), loop=self)
         fut = self.create_future()
         try:
             fut.set_result(func(*args))
@@ -592,6 +625,36 @@ class WebLoop(asyncio.AbstractEventLoop):
                     traceback.print_exc()
 
 
+class _ThreadLoop(asyncio.BaseEventLoop):
+    """The event loop of a Python thread other than the main one.
+
+    Such a thread may block (it is a web worker of its own), so this is a
+    normal event loop: `run_forever` / `run_until_complete` / `asyncio.run`
+    block until done. It waits with a `threading.Event` instead of a
+    selector (emscripten has no socket pair to wake a selector with), so it
+    has timers, tasks, futures and `call_soon_threadsafe`, but no sockets or
+    pipes. It does not use JavaScript: no awaiting of JavaScript promises.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self._wakeup = threading.Event()
+        # BaseEventLoop waits with `self._selector.select(timeout)`
+        self._selector = self
+
+    def select(self, timeout):
+        self._wakeup.wait(timeout)
+        # (a callback added after this makes the next timeout 0: none is lost)
+        self._wakeup.clear()
+        return ()
+
+    def _process_events(self, event_list):
+        pass
+
+    def _write_to_self(self):
+        self._wakeup.set()
+
+
 # Type issue fixed in next release of mypy (0.940)
 class WebLoopPolicy(asyncio.DefaultEventLoopPolicy):  # type: ignore[misc, valid-type]
     """
@@ -600,9 +663,18 @@ class WebLoopPolicy(asyncio.DefaultEventLoopPolicy):  # type: ignore[misc, valid
 
     def __init__(self):
         self._default_loop = None
+        # the current loop of each thread other than the main one
+        self._threads = threading.local()
 
     def get_event_loop(self):
         """Get the current event loop"""
+        if _in_thread():
+            loop = getattr(self._threads, "loop", None)
+            if loop is None:
+                raise RuntimeError(
+                    f"There is no current event loop in thread {threading.current_thread().name!r}."
+                )
+            return loop
         if self._default_loop:
             return self._default_loop
         return self.new_event_loop()
@@ -623,11 +695,20 @@ class WebLoopPolicy(asyncio.DefaultEventLoopPolicy):  # type: ignore[misc, valid
         first step ("loop ... is not the running loop", reported to the
         loop's exception handler). So: use the running loop
         (asyncio.get_running_loop()) for everything. Code that only creates
-        a loop and calls close() on it keeps working."""
+        a loop and calls close() on it keeps working.
+
+        In a Python thread other than the main one (a runtime with threads):
+        a loop of that thread, which blocks like a normal event loop (see
+        _ThreadLoop). `asyncio.run` works there."""
+        if _in_thread():
+            return _ThreadLoop()
         return WebLoop()  # type: ignore[abstract]
 
     def set_event_loop(self, loop: asyncio.AbstractEventLoop):
         """Set the current event loop"""
+        if _in_thread():
+            self._threads.loop = loop
+            return
         self._default_loop = loop
 
 

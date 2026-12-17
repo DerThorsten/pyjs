@@ -172,6 +172,25 @@ namespace pyjs
     //     operation that only wants a yes / no must not produce one: see
     //     P_HASATTR in src/py_entry.cpp)
 
+    // An entry from JavaScript into Python (a wasm export, a C callback of a
+    // browser event): one of these lives for its duration.
+    //
+    // In a runtime with threads, the GIL is released while a thread is not
+    // running Python (back in its event loop: pyjs_release_gil, or suspended
+    // in run_sync), so that the other Python threads can run meanwhile. Each
+    // entry takes it again. Nested entries (Python calls JavaScript, which
+    // calls Python) hold it already: nothing happens then.
+    struct GilEntry
+    {
+#ifdef __EMSCRIPTEN_PTHREADS__
+        PyGILState_STATE state = PyGILState_Ensure();
+        ~GilEntry()
+        {
+            PyGILState_Release(state);
+        }
+#endif
+    };
+
     // pointers cross the boundary as double (exact up to 2^53): the same code
     // for wasm32 and wasm64, no BigInt on the JS side
     inline double ptr_to_num(const void* p)

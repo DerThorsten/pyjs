@@ -109,6 +109,9 @@ function startPython(options: { env?: Record<string, any> } = {}): void {
     throw new Error("pyjs: the python interpreter did not start");
   }
   bindPython();
+  // (a runtime with threads: other Python threads run while this one is in
+  // the event loop; every call into Python takes the GIL again)
+  wasmExports.pyjs_release_gil();
   started = true;
 }
 

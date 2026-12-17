@@ -13,6 +13,7 @@ Only for modules that are MISSING: a module the build has (`fcntl` and
 import asyncio
 import importlib.util
 import sys
+import threading
 import time
 import types
 
@@ -65,10 +66,16 @@ def _mock_time_sleep():
         async code prefer `await asyncio.sleep(...)`.
     """
 
+    real_sleep = time.sleep
+
     def sleep(seconds):
         """Delay execution for a given number of seconds.  The argument may be
         a floating point number for subsecond precision.
         """
+        # (a Python thread of a threaded runtime runs in its own worker: it
+        # may block, and it must not call into JavaScript)
+        if threading.get_ident() != threading.main_thread().ident:
+            return real_sleep(seconds)
         if seconds < 0:
             raise ValueError("sleep length must be non-negative")
         if can_run_sync():

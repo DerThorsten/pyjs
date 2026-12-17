@@ -127,6 +127,9 @@ typedef struct
     PyObject* current_executor;
     // _PyThreadStateImpl.asyncio_running_task. Strong reference.
     PyObject* asyncio_running_task;
+    // only while suspended, in a runtime with threads: the thread state,
+    // which gave up the GIL (pyjs_capture_task_state)
+    PyThreadState* detached;
 } TaskState;
 
 // Whether a promising task is executing right now. When true, `outer` holds
@@ -134,8 +137,9 @@ typedef struct
 // restored when the task suspends or finishes. A task is only ever started or
 // resumed from the event loop (never from inside another running task), see
 // stack_state.ts / callPythonPromising.
-static bool in_task = false;
-static TaskState outer;
+// (_Thread_local: each Python thread has a thread state, and tasks, of its own)
+static _Thread_local bool in_task = false;
+static _Thread_local TaskState outer;
 
 // Move the per-task fields out of the thread state into `dst`. The thread
 // state is left inconsistent: the caller follows up with load_task_state() or
@@ -300,6 +304,12 @@ pyjs_capture_task_state(void)
     save_task_state(tstate, saved);
     load_task_state(tstate, &outer);
     in_task = false;
+    saved->detached = NULL;
+#ifdef __EMSCRIPTEN_PTHREADS__
+    // The thread goes back to its event loop until the task resumes: the
+    // other Python threads may run meanwhile (see GilEntry in src/slot.hpp).
+    saved->detached = PyEval_SaveThread();
+#endif
     return saved;
 }
 
@@ -309,6 +319,11 @@ pyjs_capture_task_state(void)
 EMSCRIPTEN_KEEPALIVE void
 pyjs_restore_task_state(TaskState* saved)
 {
+    // (the C stack is back in place by now, see jspiResume: C code may run)
+    if (saved->detached != NULL)
+    {
+        PyEval_RestoreThread(saved->detached);
+    }
     PyThreadState* tstate = PyThreadState_Get();
     save_task_state(tstate, &outer);
     load_task_state(tstate, saved);

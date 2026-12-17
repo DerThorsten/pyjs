@@ -7,6 +7,10 @@
 
 #include <emscripten.h>
 #include <emscripten/html5.h>
+#ifdef __EMSCRIPTEN_PTHREADS__
+#include <emscripten/proxying.h>
+#include <pthread.h>
+#endif
 
 #include <iostream>
 #include <string>
@@ -168,6 +172,7 @@ namespace
     // one iteration of the main loop: call the Python callable
     void main_loop_callback(void* callable)
     {
+        pyjs::GilEntry gil;
         SyncEntry entry;
         PyObject* ret = PyObject_CallNoArgs(static_cast<PyObject*>(callable));
         if (ret == nullptr)
@@ -189,6 +194,7 @@ namespace
     // loop owns a reference to the callable, released when the loop ends.
     bool animation_frame_callback(double time, void* user_data)
     {
+        pyjs::GilEntry gil;
         SyncEntry entry;
         PyObject* callable = static_cast<PyObject*>(user_data);
         PyObject* time_obj = PyFloat_FromDouble(time);
@@ -217,6 +223,31 @@ namespace
         }
         return keep_running;
     }
+
+#ifdef __EMSCRIPTEN_PTHREADS__
+    // ----------------------------------------------------------------------
+    // threads: run a Python callable in another thread's event loop
+    // ----------------------------------------------------------------------
+    // How a thread wakes the event loop of another one (call_soon_threadsafe
+    // in module/pyjs/webloop.py). A queue of our own, not emscripten's system
+    // queue: that one is also served while the target thread waits for a
+    // lock (e.g. the GIL), in the middle of other code. The tasks of this
+    // one only run when the target is back in its event loop.
+    em_proxying_queue* g_queue = nullptr;
+
+    void run_callable(void* callable)
+    {
+        pyjs::GilEntry gil;
+        SyncEntry entry;
+        PyObject* ret = PyObject_CallNoArgs(static_cast<PyObject*>(callable));
+        if (ret == nullptr)
+        {
+            PyErr_Print();
+        }
+        Py_XDECREF(ret);
+        Py_DECREF(static_cast<PyObject*>(callable));
+    }
+#endif
 }
 
 NB_MODULE(pyjs_core, m)
@@ -328,4 +359,30 @@ NB_MODULE(pyjs_core, m)
               Py_INCREF(callback.ptr());
               emscripten_request_animation_frame_loop(animation_frame_callback, callback.ptr());
           });
+
+    // an id of the calling thread (0 in a runtime without threads)
+    m.def("_thread_id", []() -> double {
+#ifdef __EMSCRIPTEN_PTHREADS__
+        return static_cast<double>((std::uintptr_t) pthread_self());
+#else
+        return 0.0;
+#endif
+    });
+#ifdef __EMSCRIPTEN_PTHREADS__
+    g_queue = em_proxying_queue_create();
+    m.def(
+        "_call_on_thread",
+        [](double thread, nb::handle callable)
+        {
+            // released by run_callable
+            Py_INCREF(callable.ptr());
+            if (!emscripten_proxy_async(g_queue, (pthread_t) static_cast<std::uintptr_t>(thread), run_callable, callable.ptr()))
+            {
+                Py_DECREF(callable.ptr());
+                PyErr_SetString(PyExc_RuntimeError, "the thread is gone");
+                throw nb::python_error();
+            }
+        },
+        "call callable() in the event loop of the thread with this _thread_id()");
+#endif
 }

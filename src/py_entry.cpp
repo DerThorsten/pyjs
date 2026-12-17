@@ -96,7 +96,9 @@ namespace pyjs
         // result in a later microtask, after other calls may have replaced
         // g_keep. That export takes the object out of here and hands it to
         // JavaScript in a result slot of its own (out[3]), see there.
-        PyObject* g_keep = nullptr;
+        // (thread_local: with threads, another Python thread runs between
+        // the return of the C function and JavaScript reading the slot)
+        thread_local PyObject* g_keep = nullptr;
 
         inline void keep(PyObject* o)
         {
@@ -422,6 +424,7 @@ extern "C"
     // call a Python object
     EMSCRIPTEN_KEEPALIVE int pyjs_call(double fn, double args, int npos, int nkw, double out)
     {
+        pyjs::GilEntry gil;
         return pyjs::call(pyjs::num_to_ptr<PyObject>(fn),
                           pyjs::num_to_ptr<pyjs::Slot>(args),
                           npos,
@@ -450,6 +453,7 @@ extern "C"
     // replaced g_keep.)
     EMSCRIPTEN_KEEPALIVE int pyjs_call_promising(double fn, double args, int npos, int nkw, double out)
     {
+        pyjs::GilEntry gil;
         pyjs::Slot* result = pyjs::num_to_ptr<pyjs::Slot>(out);
         result[3].tag = pyjs::T_UNDEF;
         result[3].num = 0.0;
@@ -488,6 +492,7 @@ extern "C"
     // attribute access, items, len, ... of a Python object (PyOp)
     EMSCRIPTEN_KEEPALIVE int pyjs_op(int op, double obj, double args, double out)
     {
+        pyjs::GilEntry gil;
         return pyjs::op(op,
                         pyjs::num_to_ptr<PyObject>(obj),
                         pyjs::num_to_ptr<pyjs::Slot>(args),
@@ -497,12 +502,28 @@ extern "C"
     // a PyProxy was destroyed / copied
     EMSCRIPTEN_KEEPALIVE void pyjs_decref(double obj)
     {
+        pyjs::GilEntry gil;
         Py_DECREF(pyjs::num_to_ptr<PyObject>(obj));
     }
 
     EMSCRIPTEN_KEEPALIVE void pyjs_incref(double obj)
     {
+        pyjs::GilEntry gil;
         Py_INCREF(pyjs::num_to_ptr<PyObject>(obj));
+    }
+
+    // Python is started and the caller goes back to the JavaScript event
+    // loop: in a runtime with threads, give up the GIL (see GilEntry in
+    // slot.hpp). Called by Module.startPython; a program that starts python
+    // from C (pyjs_initialize) calls it before it returns to the event loop.
+    EMSCRIPTEN_KEEPALIVE void pyjs_release_gil()
+    {
+#ifdef __EMSCRIPTEN_PTHREADS__
+        if (PyGILState_Check())
+        {
+            PyEval_SaveThread();
+        }
+#endif
     }
 
     // set an environment variable (both: addresses of NUL terminated strings).

@@ -283,7 +283,9 @@ export function utf8(ptr: number, len: number): string {
       return str;
     }
   }
-  return utf8Decoder.decode(HEAPU8.subarray(ptr, ptr + len));
+  // (a TextDecoder takes no view of shared memory: copy in a threaded runtime)
+  const shared = !(HEAPU8.buffer instanceof ArrayBuffer);
+  return utf8Decoder.decode(shared ? HEAPU8.slice(ptr, ptr + len) : HEAPU8.subarray(ptr, ptr + len));
 }
 
 /**

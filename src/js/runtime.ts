@@ -284,6 +284,12 @@ export function installModuleApi(): void {
   Module._jspi_disable = () => {
     jspi.disabled = true;
   };
+  // The runtime with threads (shared memory) calls every Python C function
+  // through emscripten's JS trampoline (the wasm-gc one cannot be set up
+  // there): a JS frame on each Python call stack, so none can be suspended.
+  if (!(HEAPU8.buffer instanceof ArrayBuffer)) {
+    jspi.disabled = true;
+  }
   /**
    * for tests: how many Python call stacks are suspended in run_sync, and how
    * many of them have data on the C stack (see stack_state.ts)

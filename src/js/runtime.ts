@@ -287,7 +287,8 @@ export function installModuleApi(): void {
   // The runtime with threads (shared memory) calls every Python C function
   // through emscripten's JS trampoline (the wasm-gc one cannot be set up
   // there): a JS frame on each Python call stack, so none can be suspended.
-  if (!(HEAPU8.buffer instanceof ArrayBuffer)) {
+  // (PThread: emscripten's thread support, only there in that runtime)
+  if (typeof PThread !== "undefined") {
     jspi.disabled = true;
   }
   /**

@@ -9,6 +9,9 @@ declare let HEAPF64: Float64Array;
 // the emscripten Module object
 declare const Module: any;
 
+// emscripten's thread support: only defined in a runtime built with threads
+declare const PThread: unknown;
+
 // the exports of the wasm module (after instantiation)
 declare const wasmExports: any;
 

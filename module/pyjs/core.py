@@ -11,7 +11,7 @@ import warnings
 import pyjs_core
 from pyjs_core import JSProxy
 
-from ._threads import js_function
+from ._threads import THREADS, js_function
 from .error_handling import JSException, error_to_py
 from .ffi import create_once_callable
 
@@ -136,6 +136,12 @@ def _rejection_to_exception(err):
 
 def _to_future(js_promise):
     """An asyncio future that gets the outcome of a JavaScript promise."""
+    if THREADS and threading.current_thread() is not threading.main_thread() and not jspi_enabled():
+        # (the promise could never settle: the thread blocks its web worker)
+        raise RuntimeError(
+            "a JavaScript promise cannot be awaited in this thread: that needs JSPI "
+            "(WebAssembly.Suspending / WebAssembly.promising), which this browser does not have"
+        )
     future = asyncio.Future()
 
     # (`future.done()`: the await may have been cancelled meanwhile, e.g. by

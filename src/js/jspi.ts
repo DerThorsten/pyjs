@@ -79,7 +79,8 @@ export function syncLeave(couldSuspend: number): void {
 
 /** JSPI is used: supported by the browser and not switched off */
 export function jspiEnabled(): boolean {
-  return jspi.supported && !jspi.disabled;
+  // (in a thread: only if emscripten started it through WebAssembly.promising)
+  return jspi.supported && !jspi.disabled && (!inThreadWorker || thread.promising);
 }
 
 /** run_sync is possible in the Python code running right now */

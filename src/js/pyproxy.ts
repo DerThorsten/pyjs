@@ -43,7 +43,7 @@
 //
 // WHO HOLDS WHAT. A PyProxy owns one reference to its Python object (its
 // `State.ptr`); destroy() releases it. See State below.
-import { jspi } from "./jspi";
+import { jspi, thread } from "./jspi";
 import { scheduleCallback } from "./scheduler";
 import { enterTask } from "./stack_state";
 import {
@@ -285,7 +285,26 @@ function alive(state: State): number {
   if (state.ptr === 0) {
     throw new Error(state.destroyed);
   }
+  if (!thread.alive) {
+    // (the worker of a thread that ended: a timer or promise it left behind)
+    throw new Error("pyjs: the Python thread this callback belongs to has ended");
+  }
   return state.ptr;
+}
+
+/** the python helpers (setPythonHelpers) are set in this worker */
+export function hasPythonHelpers(): boolean {
+  return thenHelper !== null;
+}
+
+// references to release once a thread runs on this worker again (see `release`)
+const lateReleases: number[] = [];
+
+/** a thread runs on this worker again (thread.ts) */
+export function releaseLate(): void {
+  while (lateReleases.length > 0) {
+    release(lateReleases.pop()!);
+  }
 }
 
 /**
@@ -511,6 +530,12 @@ export function callPromisingNow(proxy: any, ...args: any[]): Promise<any> {
  * cannot suspend, and a `callPromising` made from it waits for it to end.
  */
 function release(ptr: number): void {
+  if (!thread.alive) {
+    // The worker of a thread that ended (the garbage collector found a proxy
+    // of it): there is no thread to run Python here now.
+    lateReleases.push(ptr);
+    return;
+  }
   const couldSuspend = jspi.canSuspend;
   jspi.canSuspend = false;
   jspi.depth += 1;

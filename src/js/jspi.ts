@@ -32,6 +32,33 @@ export const jspi = {
   depth: 0,
 };
 
+/** this script runs in the web worker of a thread (a runtime with threads) */
+export const inThreadWorker = typeof ENVIRONMENT_IS_PTHREAD !== "undefined" && ENVIRONMENT_IS_PTHREAD;
+
+/**
+ * The thread this worker runs (thread.ts). In a runtime with threads every
+ * thread but the main one is a web worker with this script, and its own copy
+ * of all the state in these files. emscripten reuses the worker for a later
+ * thread when a thread ended.
+ */
+export const thread = {
+  /**
+   * A thread that uses JavaScript objects is running here (always, in the
+   * main thread). False in a worker without such a thread: Python cannot be
+   * entered then, there is no thread to run it.
+   */
+  alive: !inThreadWorker,
+  /** counts the threads of this worker: callbacks of an earlier one are dead */
+  generation: 0,
+  /**
+   * The thread was started through WebAssembly.promising, so its own Python
+   * code (not only the code of a promising call) may suspend in run_sync.
+   */
+  promising: false,
+  /** that code is suspended right now */
+  suspended: false,
+};
+
 /**
  * A synchronous entry into Python starts that does not come through a
  * PyProxy (the C callbacks of the main loop / requestAnimationFrame loop,

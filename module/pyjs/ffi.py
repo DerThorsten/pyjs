@@ -22,6 +22,7 @@ import pyjs_core
 from pyjs_core import JSProxy
 
 from . import _proxy_types
+from ._threads import js_function
 from ._proxy_types import *  # noqa: F401,F403  (JSArray, JSMap, ...)
 
 __all__ = [
@@ -189,7 +190,7 @@ def create_proxy(obj, *, roundtrip=True):
 # the PyProxy. A PyProxy that comes back to Python becomes the Python object
 # it stands for (a list, a function, ...), and that object has no destroy().
 # So the loop must run where the items are still PyProxies: in JavaScript.
-_destroy_in_js = pyjs_core.global_this().Function("proxies", "for (const p of proxies) { p.destroy(); }")
+_destroy_in_js = js_function("proxies", "for (const p of proxies) { p.destroy(); }")
 
 
 def destroy_proxies(proxies):
@@ -211,7 +212,7 @@ def destroy_proxies(proxies):
 
 # Wraps a PyProxy `f` (JavaScript's stand-in for a Python callable) into a
 # JavaScript function that calls it once and then releases it.
-_once = pyjs_core.global_this().Function(
+_once = js_function(
     "f",
     """
     let called = false;

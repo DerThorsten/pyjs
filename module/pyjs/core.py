@@ -3,6 +3,7 @@ awaiting across the two languages, the emscripten main loop / animation
 frames, and blocking on a promise (`run_sync`, JSPI)."""
 
 import asyncio
+import threading
 import time
 import traceback
 import warnings
@@ -10,6 +11,7 @@ import warnings
 import pyjs_core
 from pyjs_core import JSProxy
 
+from ._threads import js_function
 from .error_handling import JSException, error_to_py
 from .ffi import create_once_callable
 
@@ -76,7 +78,7 @@ async def _run_to_the_end(coroutine):
 
 
 # a step of a JavaScript iterator
-_step_object = _js.Function("done", "value", "return {done: done, value: value};")
+_step_object = js_function("done", "value", "return {done: done, value: value};")
 
 
 def _generator_step(generator, method, argument):
@@ -174,7 +176,7 @@ def _to_future(js_promise):
 
 
 # a real promise, not just any object with a `then` method
-_is_promise = _js.Function("p", "return Object.prototype.toString.call(p) === '[object Promise]';")
+_is_promise = js_function("p", "return Object.prototype.toString.call(p) === '[object Promise]';")
 
 
 def _await_js(js_promise):
@@ -358,6 +360,28 @@ def _run_sync_js(js_promise):
     return pyjs_core.run_sync(js_promise)
 
 
+def _run_sync_in_thread(awaitable):
+    """`run_sync` in a Python thread other than the main one (a runtime with
+    threads). The whole thread is suspended, with the event loop it may be
+    running (see `_ThreadLoop` in webloop.py): only the event loop of its web
+    worker runs meanwhile. So a JavaScript promise is waited for directly,
+    and a Python awaitable gets an event loop of its own (`asyncio.run`)."""
+    if isinstance(awaitable, JSProxy):
+        return pyjs_core.run_sync(_js.Promise.resolve(awaitable))
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(_await(awaitable))
+    raise RuntimeError(
+        "run_sync of a Python awaitable is not possible inside the event loop of a thread "
+        "(the loop itself would be suspended): await it instead"
+    )
+
+
+async def _await(awaitable):
+    return await awaitable
+
+
 def run_sync(awaitable):
     """Block until `awaitable` is done and return its result (JSPI only).
 
@@ -390,6 +414,8 @@ def run_sync(awaitable):
             "run_sync cannot be used here: python was not entered via a "
             "promising call (e.g. it runs in a synchronous JavaScript callback)"
         )
+    if threading.current_thread() is not threading.main_thread():
+        return _run_sync_in_thread(awaitable)
     if isinstance(awaitable, JSProxy):
         # Not suspended on the JavaScript promise itself, but on an asyncio
         # future of it (as pyodide does): the stack would resume the moment

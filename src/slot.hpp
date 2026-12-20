@@ -247,8 +247,27 @@ namespace pyjs
     // a JSProxy for a handle (owned by the proxy) with its flags
     PyObject* js_proxy_new(int handle, int flags, int this_handle);
 
-    // the handle of a JSProxy, 0 for other objects
+    // The handle of a JSProxy, for a call into JavaScript; 0 for other
+    // objects. In a runtime with threads -1, with a Python exception set, if
+    // the proxy belongs to another thread (see "threads" in js_proxy.cpp).
     int js_proxy_handle(PyObject* o);
+
+    // is `o` a JSProxy?
+    bool js_proxy_check(PyObject* o);
+
+    // To be called before a call into JavaScript that does not start from a
+    // JSProxy (to_js, create_proxy, ...): in a runtime with threads, the
+    // first call in a thread sets up the JavaScript half of that thread.
+    void use_js();
+
+#ifdef __EMSCRIPTEN_PTHREADS__
+    // the id of the calling thread (never 0, never reused)
+    int thread_id();
+
+    // Run function(arg) in the thread with this id, when it is back in its
+    // event loop. false: that thread is gone (or never used JavaScript).
+    bool call_on_thread(int id, void (*function)(void*), void* arg);
+#endif
 
     // create the JSProxy types; false with a Python exception set
     bool js_proxy_init(PyObject* module);

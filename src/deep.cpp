@@ -630,7 +630,7 @@ namespace pyjs
                     return ok && !PyErr_Occurred() && (written == n || changed_size("a set"));
                 }
                 // str, int and float subclasses, JSProxy: simple values too
-                if (!PyUnicode_Check(o) && !PyLong_Check(o) && !PyFloat_Check(o) && js_proxy_handle(o) == 0)
+                if (!PyUnicode_Check(o) && !PyLong_Check(o) && !PyFloat_Check(o) && !js_proxy_check(o))
                 {
                     // bytes, bytearray, memoryview, numpy arrays, ...
                     if (PyObject_CheckBuffer(o))
@@ -699,13 +699,19 @@ namespace pyjs
             // not a JS object: nothing to convert
             return Py_NewRef(proxy);
         }
+        if (handle < 0)
+        {
+            // an object of another thread
+            return nullptr;
+        }
         // How many streams are being read right now (this function, further
         // up the call stack). JavaScript writes a stream into memory it
         // reuses for the next conversion. Reading a stream runs Python code
         // (the `__hash__` of a dict key, the constructor of an exception,
         // ...), and that code may convert something else: then JavaScript
         // must leave the memory of the stream being read alone (`fresh`).
-        static int reading = 0;
+        // (per thread, like the memory: each thread has its own JavaScript)
+        static thread_local int reading = 0;
         Slot out[2];
         // (any negative depth means "all levels")
         const int rc = pyjs_js_to_py(handle, depth < 0 ? -1 : depth, MAX_NESTING, reading > 0 ? 1 : 0, ptr_to_num(out));
@@ -744,6 +750,7 @@ namespace pyjs
     // primitive).
     PyObject* deep_to_js(PyObject* obj, int depth)
     {
+        use_js();
         StreamWriter writer;
         // (any negative depth means "all levels")
         depth = depth < 0 ? -1 : depth;

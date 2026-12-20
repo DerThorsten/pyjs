@@ -10,7 +10,12 @@ declare let HEAPF64: Float64Array;
 declare const Module: any;
 
 // emscripten's thread support: only defined in a runtime built with threads
-declare const PThread: unknown;
+declare const PThread: any;
+// this script runs in the web worker of a thread
+declare const ENVIRONMENT_IS_PTHREAD: boolean;
+// while the counter is above 0, emscripten does not end the thread / program
+declare function runtimeKeepalivePush(): void;
+declare function runtimeKeepalivePop(): void;
 
 // the exports of the wasm module (after instantiation)
 declare const wasmExports: any;

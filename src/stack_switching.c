@@ -267,6 +267,26 @@ pyjs_enter_promising_task(void)
     return 0;
 }
 
+#ifdef __EMSCRIPTEN_PTHREADS__
+// The calling thread (not the main one) was started through
+// WebAssembly.promising (emscripten's thread start with our patch), so the
+// Python code of the thread itself can suspend in run_sync: that code is a
+// task too, the one the thread starts with. Nothing was saved when it was
+// entered, so `outer` (what the thread state looks like while this task is
+// suspended, and the callbacks of JavaScript events run) is made up here: no
+// frames, no exception, no context. Called once per thread, from its Python
+// code (threadBegin in src/js/thread.ts), not from a callback.
+EMSCRIPTEN_KEEPALIVE void
+pyjs_enter_base_task(void)
+{
+    PyThreadState* tstate = PyThreadState_Get();
+    memset(&outer, 0, sizeof(outer));
+    outer.py_recursion_remaining = tstate->py_recursion_limit;
+    outer.what_event = -1;
+    in_task = true;
+}
+#endif
+
 // Finish the current task and put back the caller's state. A pending
 // exception must have been moved out of the thread state before (see
 // pyjs_call_promising).

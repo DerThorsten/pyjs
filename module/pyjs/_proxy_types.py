@@ -32,6 +32,7 @@ from collections.abc import (
 import pyjs_core
 from pyjs_core import JSProxy
 
+from ._threads import js_function
 from .error_handling import JSException
 
 __all__ = [
@@ -59,11 +60,11 @@ _js = pyjs_core.global_this()
 # JavaScript method of the same name (``proxy.pop`` is `JSArray.pop`, not
 # Array.prototype.pop). The classes use this helper to reach the JavaScript
 # method they stand in front of.
-_method = _js.Function("obj", "name", "...args", "return obj[name](...args);")
+_method = js_function("obj", "name", "...args", "return obj[name](...args);")
 
 # obj[Symbol.asyncIterator](): the async iterator of an async iterable (a
 # symbol cannot be written as attribute name in Python)
-_async_iterator = _js.Function("obj", "return obj[Symbol.asyncIterator]();")
+_async_iterator = js_function("obj", "return obj[Symbol.asyncIterator]();")
 
 # The flags (must be identical to JsFlag in src/slot.hpp)
 _CALLABLE = 1 << 0
@@ -110,7 +111,7 @@ class _Mixin:
 
 
 # f.apply(this_, args): runs the JavaScript function `f` as method of `this_`
-_apply_with_this = _js.Function("f", "this_", "...args", "return Reflect.apply(f, this_, args);")
+_apply_with_this = js_function("f", "this_", "...args", "return Reflect.apply(f, this_, args);")
 
 
 class JSCallable(_Mixin):
@@ -468,7 +469,7 @@ class JSBuffer(_Mixin):
 
 # the bytes of a typed array / DataView / ArrayBuffer as Uint8Array (a view of
 # the same memory, not a copy)
-_bytes_of = _js.Function(
+_bytes_of = js_function(
     "obj",
     "return ArrayBuffer.isView(obj) ? new Uint8Array(obj.buffer, obj.byteOffset, obj.byteLength)"
     " : new Uint8Array(obj);",
@@ -579,7 +580,7 @@ def _step(step):
 # JavaScript's `typeof x` ("number", "string", "undefined", ...) of a value
 # Python holds. Used for error messages that name the JavaScript type of a
 # value that was already converted to a Python value (see _step).
-_typeof = _js.Function("x", "return typeof x;")
+_typeof = js_function("x", "return typeof x;")
 
 
 async def _await_step(promise):

@@ -110,6 +110,24 @@ export function enterTask(): void {
   stackStop = stackSave();
 }
 
+/**
+ * In the worker of a thread that can suspend its own Python code (thread.ts):
+ * that code is the first task, entered at the top of the thread's stack,
+ * `top`. Called when the thread starts using JavaScript.
+ */
+export function enterThreadTask(top: number): void {
+  resetStack();
+  stackTop = top;
+  stackStop = top;
+}
+
+/** the thread of this worker ended: forget its tasks */
+export function resetStack(): void {
+  stackStates.length = 0;
+  stackTop = undefined;
+  stackStop = 0;
+}
+
 function placeTask(top: number): void {
   // Bigger threshold: more stack space used, less copying.
   const threshold = (taskSizeTotal / taskSizeCount) * 0.8;

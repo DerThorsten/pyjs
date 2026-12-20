@@ -19,6 +19,8 @@ available as `js_error`.
 
 from pyjs_core import JSProxy, global_this
 
+from ._threads import js_function
+
 __all__ = ["JSException"]
 
 _js = global_this()
@@ -26,7 +28,7 @@ _js = global_this()
 # Gives back its argument. Used by error_to_py: a JS function call is the
 # one place where the core turns a JS value into the right Python value (see
 # there).
-_identity = _js.Function("x", "return x;")
+_identity = js_function("x", "return x;")
 
 
 def _text_attribute(err, name):

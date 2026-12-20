@@ -35,6 +35,7 @@ import pyjs_core
 from pyjs_core import JSProxy, global_this
 
 from ._proxy_types import JSDoubleProxy
+from ._threads import js_function, per_thread
 from .error_handling import JSException
 from .ffi import JSNull
 
@@ -67,7 +68,7 @@ def _check_key(key, target):
 
 
 # JavaScript's String(): the property name JavaScript makes of a number
-_js_string = _js.String
+_js_string = per_thread(lambda: _js.String)
 
 
 def _js_property_name(key):
@@ -120,7 +121,7 @@ def _check_dict_keys(d):
 #   1 Array, 2 Map, 3 Set, 4 typed array / ArrayBuffer / DataView,
 #   5 plain object ({...}: its constructor is Object or it has none),
 #   0 anything else (stays a proxy: a DOM node, a class instance, a function)
-_kind = _js.Function(
+_kind = js_function(
     "obj",
     """
     if (Array.isArray(obj)) { return 1; }
@@ -141,8 +142,8 @@ _ARRAY, _MAP, _SET, _BUFFER, _OBJECT = 1, 2, 3, 4, 5
 # the entries of a Map / a plain object as one flat array [key0, value0, key1,
 # value1, ...]: iterating one array is far fewer calls into JavaScript than
 # asking for every pair
-_flat_map = _js.Function("map", "const out = []; for (const [k, v] of map) { out.push(k, v); } return out;")
-_flat_object = _js.Function(
+_flat_map = js_function("map", "const out = []; for (const [k, v] of map) { out.push(k, v); } return out;")
+_flat_object = js_function(
     "obj", "const out = []; for (const k of Object.keys(obj)) { out.push(k, obj[k]); } return out;"
 )
 
@@ -255,16 +256,16 @@ def _to_py_with_converter(obj, depth, default_converter):
 # ---------------------------------------------------------------------------
 # Python -> JavaScript
 # ---------------------------------------------------------------------------
-_new_array = _js.Function("return [];")
-_is_js_array = _js.Array.isArray
-_new_object = _js.Function("return {};")
-_new_set = _js.Function("return new Set();")
+_new_array = js_function("return [];")
+_is_js_array = per_thread(lambda: _js.Array.isArray)
+_new_object = js_function("return {};")
+_new_set = js_function("return new Set();")
 # Sets a property whose name is only known at runtime. In python the
 # properties of a JavaScript object are attributes (`obj.name = v`), and
 # `obj[key] = v` is reserved for containers like arrays and Maps, so this
 # takes a small JavaScript function. (setattr(obj, key, v) would also work
 # for strings, but dict keys can be numbers too.)
-_set_property = _js.Function("obj", "key", "value", "obj[key] = value;")
+_set_property = js_function("obj", "key", "value", "obj[key] = value;")
 
 # what needs no conversion: it is converted (or unwrapped) automatically when
 # it is passed to JavaScript (`jsnull` -> null, a JSException -> the

@@ -51,6 +51,7 @@ import {
 import { syncEnter, syncLeave } from "./jspi";
 import { initPyProxy, taskDone } from "./pyproxy";
 import { bindPython, installModuleApi } from "./runtime";
+import { threadBegin, threadEnd } from "./thread";
 
 let initialized = false;
 
@@ -84,6 +85,8 @@ pyjsCore = {
   taskDone,
   syncEnter,
   syncLeave,
+  threadBegin,
+  threadEnd,
   // pyjs_bind() of the C API (src/py_entry.cpp)
   bind: bindPython,
 };

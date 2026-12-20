@@ -51,6 +51,15 @@
 #include <cstring>
 #include <vector>
 
+#ifdef __EMSCRIPTEN_PTHREADS__
+#include <emscripten/proxying.h>
+#include <pthread.h>
+
+#include <atomic>
+#include <mutex>
+#include <unordered_map>
+#endif
+
 // return codes of the JS operations
 enum JsRc : int
 {
@@ -171,6 +180,19 @@ EM_JS(int, pyjs_js_resume, (int token, double out), {
     return pyjsCore.jspiResume(token, out);
 });
 
+#ifdef __EMSCRIPTEN_PTHREADS__
+// The calling thread starts / stops using JavaScript objects: the JavaScript
+// half of this thread (its web worker) is set up / cleared, see "threads"
+// below and src/js/thread.ts.
+EM_JS(void, pyjs_js_thread_begin, (), {
+    pyjsCore.threadBegin();
+});
+
+EM_JS(void, pyjs_js_thread_end, (), {
+    pyjsCore.threadEnd();
+});
+#endif
+
 namespace pyjs
 {
     // An "anonymous namespace" (a namespace without a name) makes everything
@@ -198,6 +220,12 @@ namespace pyjs
             // can run the function as method of it (as JavaScript's `this`).
             // 0 for everything else. Owned and freed like `handle`.
             int32_t this_handle;
+#ifdef __EMSCRIPTEN_PTHREADS__
+            // The thread whose JavaScript object this is (see "threads"
+            // below), 0: the object exists in every thread (globalThis, the
+            // emscripten Module).
+            int32_t owner;
+#endif
             // The C function Python calls for `proxy(...)`.
             //
             // "Vectorcall" is CPython's fast calling convention (PEP 590):
@@ -259,6 +287,160 @@ namespace pyjs
             return Py_TYPE(o)->tp_dealloc == js_proxy_dealloc;
         }
 
+        // The handles of globalThis and of the emscripten Module: the same
+        // numbers in every thread (set up in src/js/codec.ts), never freed.
+        // So their proxies (`pyjs.js`, made once when pyjs is imported) work
+        // in every thread, each time meaning the object of that thread.
+        constexpr int N_SHARED_HANDLES = 2;
+
+        // ------------------------------------------------------------------
+        // threads (only in a runtime with threads)
+        //
+        // Each thread is a web worker, with JavaScript objects of its own and
+        // its own table of handles. So a proxy belongs to the thread that
+        // made it (`owner`):
+        //   - used in another thread, it raises (handle_of). Without the
+        //     check, its handle would silently mean some other object there.
+        //   - freed in another thread, its handles are given back by its own
+        //     thread (release_handles), when that is back in its event loop.
+        //
+        // A thread gets its id when it first uses a JavaScript object
+        // (this_thread), which is also when the JavaScript half of its
+        // worker is set up; when the thread ends, that half is cleared (the
+        // destructor of ThisThread), because emscripten gives the worker to
+        // a later thread. Ids are never reused, unlike the address of a
+        // pthread.
+        // ------------------------------------------------------------------
+#ifdef __EMSCRIPTEN_PTHREADS__
+        std::atomic<int32_t> g_next_thread_id{ 1 };
+        // the threads that use JavaScript objects right now, by id
+        // (never destroyed: threads may end after the static destructors)
+        std::mutex& threads_mutex()
+        {
+            static std::mutex* mutex = new std::mutex;
+            return *mutex;
+        }
+        std::unordered_map<int32_t, pthread_t>& threads()
+        {
+            static auto* map = new std::unordered_map<int32_t, pthread_t>;
+            return *map;
+        }
+        // (not emscripten's system queue: that one is also served while the
+        // target waits for a lock, in the middle of other code; the tasks
+        // of this one only run when the target is back in its event loop)
+        em_proxying_queue* thread_queue()
+        {
+            static em_proxying_queue* queue = em_proxying_queue_create();
+            return queue;
+        }
+
+        struct ThisThread
+        {
+            int32_t id = 0;
+            ~ThisThread()
+            {
+                if (id != 0)
+                {
+                    {
+                        std::lock_guard<std::mutex> lock(threads_mutex());
+                        threads().erase(id);
+                    }
+                    pyjs_js_thread_end();
+                }
+            }
+        };
+        thread_local ThisThread t_thread;
+
+        __attribute__((noinline)) int32_t begin_thread()
+        {
+            const int32_t id = g_next_thread_id.fetch_add(1);
+            t_thread.id = id;
+            {
+                std::lock_guard<std::mutex> lock(threads_mutex());
+                threads()[id] = pthread_self();
+            }
+            pyjs_js_thread_begin();
+            return id;
+        }
+
+        // the id of the calling thread; the first call sets the thread up
+        inline int32_t this_thread()
+        {
+            const int32_t id = t_thread.id;
+            return id != 0 ? id : begin_thread();
+        }
+
+        __attribute__((noinline)) bool usable_here(int32_t owner)
+        {
+            if (owner == 0 || owner == this_thread())
+            {
+                return true;
+            }
+            PyErr_SetString(PyExc_RuntimeError,
+                            "this JavaScript object belongs to another thread: a JSProxy can only be used in "
+                            "the thread that created it (each thread has JavaScript objects of its own)");
+            return false;
+        }
+
+        struct Release
+        {
+            int32_t owner, handle, this_handle;
+        };
+
+        // (runs in the owner's event loop)
+        void release_in_owner(void* arg)
+        {
+            Release* release = static_cast<Release*>(arg);
+            if (t_thread.id == release->owner)
+            {
+                pyjs_js_free(release->handle, release->this_handle);
+            }
+            delete release;
+        }
+#endif
+
+        // The handle of the proxy `self`, for a call into JavaScript; 0, with
+        // a Python exception set, if it belongs to another thread.
+        inline int handle_of(PyObject* self)
+        {
+            JsProxyObject* proxy = reinterpret_cast<JsProxyObject*>(self);
+#ifdef __EMSCRIPTEN_PTHREADS__
+            const int32_t id = t_thread.id;
+            if (proxy->owner != id && (proxy->owner != 0 || id == 0) && !usable_here(proxy->owner))
+            {
+                return 0;
+            }
+#endif
+            return proxy->handle;
+        }
+
+        // a proxy dies: give its handles back
+        inline void release_handles(JsProxyObject* proxy)
+        {
+#ifdef __EMSCRIPTEN_PTHREADS__
+            if (proxy->owner == 0)
+            {
+                return;
+            }
+            if (proxy->owner != t_thread.id)
+            {
+                std::lock_guard<std::mutex> lock(threads_mutex());
+                auto found = threads().find(proxy->owner);
+                // (not found: the thread is gone, and its objects with it)
+                if (found != threads().end())
+                {
+                    Release* release = new Release{ proxy->owner, proxy->handle, proxy->this_handle };
+                    if (!emscripten_proxy_async(thread_queue(), found->second, release_in_owner, release))
+                    {
+                        delete release;
+                    }
+                }
+                return;
+            }
+#endif
+            pyjs_js_free(proxy->handle, proxy->this_handle);
+        }
+
         // ------------------------------------------------------------------
         // The cache of attribute names.
         //
@@ -292,6 +474,12 @@ namespace pyjs
             int handle;
         };
         constexpr std::size_t N_NAMES = 1024;
+        // (per thread: the handles are those of the thread's own table. The
+        // strings a thread's cache holds stay alive when the thread ends:
+        // they are names in code, which live on anyway.)
+#ifdef __EMSCRIPTEN_PTHREADS__
+        thread_local
+#endif
         NameEntry g_names[N_NAMES] = {};
 
         // handle of the JS string of an attribute name, 0 with an exception set
@@ -438,7 +626,7 @@ namespace pyjs
         void js_proxy_dealloc(PyObject* self)
         {
             PyTypeObject* type = Py_TYPE(self);
-            pyjs_js_free(as_proxy(self)->handle, as_proxy(self)->this_handle);
+            release_handles(as_proxy(self));
             type->tp_free(self);
             Py_DECREF(type);
         }
@@ -479,13 +667,16 @@ namespace pyjs
                 }
                 return Py_NewRef(descr);
             }
-            const int name_h = name_handle(name);
+            // (before name_handle: the first use of JavaScript in a thread
+            // sets the thread up)
+            const int h = handle_of(self);
+            const int name_h = h != 0 ? name_handle(name) : 0;
             if (name_h == 0)
             {
                 return nullptr;
             }
             Slot out;
-            const int rc = pyjs_js_getattr(as_proxy(self)->handle, name_h, ptr_to_num(&out));
+            const int rc = pyjs_js_getattr(h, name_h, ptr_to_num(&out));
             return result(rc, &out, name);
         }
 
@@ -501,7 +692,8 @@ namespace pyjs
         // slot, or 0 for "delete" (`delete obj[name]`).
         int js_proxy_setattro(PyObject* self, PyObject* name, PyObject* value)
         {
-            const int name_h = name_handle(name);
+            const int h = handle_of(self);
+            const int name_h = h != 0 ? name_handle(name) : 0;
             if (name_h == 0)
             {
                 return -1;
@@ -511,8 +703,7 @@ namespace pyjs
             {
                 return -1;
             }
-            const int rc = pyjs_js_setattr(
-                as_proxy(self)->handle, name_h, value != nullptr ? ptr_to_num(&in) : 0.0, ptr_to_num(&out));
+            const int rc = pyjs_js_setattr(h, name_h, value != nullptr ? ptr_to_num(&in) : 0.0, ptr_to_num(&out));
             return status(rc, &out, name);
         }
 
@@ -533,6 +724,11 @@ namespace pyjs
         // {a: 3, b: 4}, as JavaScript functions take "options" that way.)
         PyObject* call_js(PyObject* self, PyObject* const* args, Py_ssize_t npos, PyObject* kwnames, int construct)
         {
+            const int h = handle_of(self);
+            if (h == 0)
+            {
+                return nullptr;
+            }
             const Py_ssize_t nkw = kwnames != nullptr ? PyTuple_GET_SIZE(kwnames) : 0;
             const Py_ssize_t nvalues = npos + nkw;
             // The slots live on the C stack for the common case of few
@@ -578,7 +774,7 @@ namespace pyjs
             else
             {
                 Slot out;
-                const int rc = pyjs_js_call(as_proxy(self)->handle,
+                const int rc = pyjs_js_call(h,
                                             as_proxy(self)->this_handle,
                                             ptr_to_num(slots),
                                             static_cast<int>(npos),
@@ -621,6 +817,11 @@ namespace pyjs
         // argument failed (Python exception set; JavaScript was not called).
         int op(JsOp op, PyObject* self, PyObject* arg, PyObject* arg2, Slot* out)
         {
+            const int h = handle_of(self);
+            if (h == 0)
+            {
+                return -1;
+            }
             Slot in, in2;
             if (arg != nullptr && !to_slot(arg, &in))
             {
@@ -632,7 +833,7 @@ namespace pyjs
                 return -1;
             }
             return pyjs_js_op(op,
-                              as_proxy(self)->handle,
+                              h,
                               arg != nullptr ? ptr_to_num(&in) : 0.0,
                               arg2 != nullptr ? ptr_to_num(&in2) : 0.0,
                               ptr_to_num(out));
@@ -697,7 +898,12 @@ namespace pyjs
                 {
                     return nullptr;
                 }
-                const int rc = pyjs_js_getindex(as_proxy(self)->handle, index, ptr_to_num(&out));
+                const int h = handle_of(self);
+                if (h == 0)
+                {
+                    return nullptr;
+                }
+                const int rc = pyjs_js_getindex(h, index, ptr_to_num(&out));
                 if (rc != RC_GENERIC)
                 {
                     return negative_index_check(self, key, rc) ? result(rc, &out, key) : nullptr;
@@ -779,6 +985,13 @@ namespace pyjs
 
         PyObject* js_proxy_repr(PyObject* self)
         {
+#ifdef __EMSCRIPTEN_PTHREADS__
+            // (repr must not raise: it is what tracebacks and logs show)
+            if (as_proxy(self)->owner != 0 && as_proxy(self)->owner != t_thread.id)
+            {
+                return PyUnicode_FromString("<JSProxy of an object of another thread>");
+            }
+#endif
             Slot out;
             const int rc = op(OP_REPR, self, nullptr, nullptr, &out);
             return rc < 0 ? nullptr : result(rc, &out);
@@ -1201,10 +1414,41 @@ namespace pyjs
         }
     }
 
+    bool js_proxy_check(PyObject* o)
+    {
+        return is_js_proxy(o);
+    }
+
     int js_proxy_handle(PyObject* o)
     {
-        return is_js_proxy(o) ? as_proxy(o)->handle : 0;
+        if (!is_js_proxy(o))
+        {
+            return 0;
+        }
+        const int handle = handle_of(o);
+        return handle != 0 ? handle : -1;
     }
+
+    void use_js()
+    {
+#ifdef __EMSCRIPTEN_PTHREADS__
+        this_thread();
+#endif
+    }
+
+#ifdef __EMSCRIPTEN_PTHREADS__
+    int thread_id()
+    {
+        return this_thread();
+    }
+
+    bool call_on_thread(int id, void (*function)(void*), void* arg)
+    {
+        std::lock_guard<std::mutex> lock(threads_mutex());
+        auto found = threads().find(id);
+        return found != threads().end() && emscripten_proxy_async(thread_queue(), found->second, function, arg);
+    }
+#endif
 
     PyObject* js_proxy_new(int handle, int flags, int this_handle)
     {
@@ -1217,6 +1461,9 @@ namespace pyjs
         }
         proxy->handle = handle;
         proxy->this_handle = this_handle;
+#ifdef __EMSCRIPTEN_PTHREADS__
+        proxy->owner = handle <= N_SHARED_HANDLES && this_handle == 0 ? 0 : this_thread();
+#endif
         proxy->vectorcall = (flags & JS_CALLABLE) ? js_proxy_vectorcall : nullptr;
         return reinterpret_cast<PyObject*>(proxy);
     }
@@ -1267,8 +1514,9 @@ namespace pyjs
         if (is_js_proxy(o))
         {
             slot->tag = T_JS;
-            slot->aux = as_proxy(o)->handle;
-            return true;
+            slot->aux = handle_of(o);
+            // (0: an object of another thread, the exception is set)
+            return slot->aux != 0;
         }
         if (o == g_hooks.jsnull)
         {
@@ -1309,6 +1557,11 @@ namespace pyjs
                 const int handle = js_proxy_handle(error);
                 // (`o` keeps its js_error, and with it the handle, alive)
                 Py_DECREF(error);
+                if (handle < 0)
+                {
+                    // the Error of another thread
+                    return false;
+                }
                 if (handle != 0)
                 {
                     slot->tag = T_JS;
@@ -1428,6 +1681,7 @@ namespace pyjs
 
     PyObject* js_global(int which)
     {
+        use_js();
         Slot out;
         const int rc = pyjs_js_op(OP_GLOBAL, which, 0.0, 0.0, ptr_to_num(&out));
         return result(rc, &out);
@@ -1435,6 +1689,7 @@ namespace pyjs
 
     PyObject* create_proxy(PyObject* obj, bool always, bool roundtrip)
     {
+        use_js();
         Slot in, out;
         if (!to_slot(obj, &in))
         {
@@ -1461,9 +1716,12 @@ namespace pyjs
     PyObject* run_sync(PyObject* promise)
     {
         const int handle = js_proxy_handle(promise);
-        if (handle == 0)
+        if (handle <= 0)
         {
-            PyErr_SetString(PyExc_TypeError, "run_sync: a JSProxy of a promise is required");
+            if (handle == 0)
+            {
+                PyErr_SetString(PyExc_TypeError, "run_sync: a JSProxy of a promise is required");
+            }
             return nullptr;
         }
         Slot out;

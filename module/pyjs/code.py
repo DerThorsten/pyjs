@@ -11,12 +11,14 @@ import textwrap
 
 import pyjs_core
 
+from ._threads import per_thread
+
 __all__ = ["run_js", "eval_code", "eval_code_async"]
 
 # The global `eval`, fetched once. Calling `eval` through a reference like
 # this (not as `eval(...)` written in the code) is an "indirect eval": the
 # code runs in the global scope, not inside some function of pyjs.
-_eval = pyjs_core.global_this().eval
+_eval = per_thread(lambda: pyjs_core.global_this().eval)
 
 
 def run_js(code):

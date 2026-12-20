@@ -7,10 +7,6 @@
 
 #include <emscripten.h>
 #include <emscripten/html5.h>
-#ifdef __EMSCRIPTEN_PTHREADS__
-#include <emscripten/proxying.h>
-#include <pthread.h>
-#endif
 
 #include <iostream>
 #include <string>
@@ -76,6 +72,7 @@ namespace
     // nearly doubled the cost of a view)
     nb::object buffer_to_js(nb::handle obj, bool view, bool writable)
     {
+        pyjs::use_js();
         Py_buffer buffer;
         if (PyObject_GetBuffer(obj.ptr(), &buffer, PyBUF_FORMAT | PyBUF_C_CONTIGUOUS) != 0)
         {
@@ -125,6 +122,11 @@ namespace
     {
         const int handle = pyjs::js_proxy_handle(proxy.ptr());
         pyjs::Slot out;
+        if (handle < 0)
+        {
+            // (an object of another thread)
+            throw nb::python_error();
+        }
         if (handle == 0 || pyjs_js_buffer_info(handle, pyjs::ptr_to_num(&out)) != 0)
         {
             PyErr_SetString(PyExc_TypeError, "a JSProxy of a typed array, ArrayBuffer or DataView is required");
@@ -229,12 +231,7 @@ namespace
     // threads: run a Python callable in another thread's event loop
     // ----------------------------------------------------------------------
     // How a thread wakes the event loop of another one (call_soon_threadsafe
-    // in module/pyjs/webloop.py). A queue of our own, not emscripten's system
-    // queue: that one is also served while the target thread waits for a
-    // lock (e.g. the GIL), in the middle of other code. The tasks of this
-    // one only run when the target is back in its event loop.
-    em_proxying_queue* g_queue = nullptr;
-
+    // in module/pyjs/webloop.py): pyjs::call_on_thread (js_proxy.cpp).
     void run_callable(void* callable)
     {
         pyjs::GilEntry gil;
@@ -361,22 +358,21 @@ NB_MODULE(pyjs_core, m)
           });
 
     // an id of the calling thread (0 in a runtime without threads)
-    m.def("_thread_id", []() -> double {
+    m.def("_thread_id", []() -> int {
 #ifdef __EMSCRIPTEN_PTHREADS__
-        return static_cast<double>((std::uintptr_t) pthread_self());
+        return pyjs::thread_id();
 #else
-        return 0.0;
+        return 0;
 #endif
     });
 #ifdef __EMSCRIPTEN_PTHREADS__
-    g_queue = em_proxying_queue_create();
     m.def(
         "_call_on_thread",
-        [](double thread, nb::handle callable)
+        [](int thread, nb::handle callable)
         {
             // released by run_callable
             Py_INCREF(callable.ptr());
-            if (!emscripten_proxy_async(g_queue, (pthread_t) static_cast<std::uintptr_t>(thread), run_callable, callable.ptr()))
+            if (!pyjs::call_on_thread(thread, run_callable, callable.ptr()))
             {
                 Py_DECREF(callable.ptr());
                 PyErr_SetString(PyExc_RuntimeError, "the thread is gone");

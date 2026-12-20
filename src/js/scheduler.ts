@@ -44,7 +44,16 @@ const post: (() => void) | null = (() => {
 
 /** one callback per task, in the order they were scheduled */
 function runNext(): void {
-  queue.shift()!();
+  // (nothing there: the queue was cleared, see below)
+  queue.shift()?.();
+}
+
+/**
+ * Drop what is queued: the thread of this worker ended (thread.ts), and its
+ * callbacks would enter Python without a thread.
+ */
+export function clearScheduledCallbacks(): void {
+  queue.length = 0;
 }
 
 /** run `callback` in a later task of the event loop, in the order of the calls */

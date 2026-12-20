@@ -141,8 +141,24 @@ export const enum PyFlag {
 //   hGet(h)      the JS value of a handle
 //   hFree(h)     give the handle back (the entry is emptied and reused)
 // ---------------------------------------------------------------------------
-const objects: any[] = [undefined]; // index 0 is never used: 0 means "no handle"
+// Index 0 is never used: 0 means "no handle". 1 and 2 are globalThis and the
+// emscripten Module, in every thread (each thread is a web worker with this
+// script and a table of its own): a proxy of them works in every thread, see
+// N_SHARED_HANDLES in src/js_proxy.cpp. They are never freed.
+export const GLOBAL_THIS_HANDLE = 1;
+export const MODULE_HANDLE = 2;
+const SHARED_HANDLES = 2;
+const objects: any[] = [undefined, globalThis, Module];
 const freeHandles: number[] = []; // indices of `objects` that are free again
+
+/**
+ * Forget all handles: the thread they belonged to has ended, and this worker
+ * will run another one (thread.ts).
+ */
+export function resetHandles(): void {
+  objects.length = SHARED_HANDLES + 1;
+  freeHandles.length = 0;
+}
 
 /** store `value` in the table: its new handle (owned by the caller, who must hFree it) */
 export function hNew(value: any): number {
@@ -161,7 +177,7 @@ const FREE = Symbol("free handle");
 
 /** release handle `h` (0: nothing to do): the table no longer holds the value */
 export function hFree(h: number): void {
-  if (h === 0) {
+  if (h <= SHARED_HANDLES) {
     return;
   }
   if (objects[h] === FREE) {
@@ -190,7 +206,7 @@ export function alloc(size: number): number {
 
 /** for tests: how many handles are in use (a leak check compares before / after) */
 export function handleCount(): number {
-  return objects.length - 1 - freeHandles.length;
+  return objects.length - 1 - SHARED_HANDLES - freeHandles.length;
 }
 
 // ---------------------------------------------------------------------------

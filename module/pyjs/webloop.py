@@ -25,11 +25,10 @@ from typing import Any, Dict, List, Tuple, Union
 
 import pyjs_core
 
+from ._threads import THREADS as _THREADS
+from ._threads import js_function
 from .core import _module, can_run_sync, jspi_enabled, run_sync
 from .ffi import create_proxy
-
-# a runtime with threads (python built with pthreads)
-_THREADS = bool(getattr(getattr(sys, "_emscripten_info", None), "pthreads", False))
 
 
 def _in_thread() -> bool:
@@ -68,7 +67,7 @@ class _MacrotaskQueue:
     the outside.
     """
 
-    _js_is_supported = js.Function(
+    _js_is_supported = js_function(
         """
         if (typeof process === "object" && process.versions && process.versions.node) {
             return typeof setImmediate === "function";
@@ -82,7 +81,7 @@ class _MacrotaskQueue:
         """
     )
     # `schedule`: scheduleCallback of src/js/scheduler.ts
-    _js_make_poster = js.Function(
+    _js_make_poster = js_function(
         "schedule",
         "on_message",
         """
@@ -125,7 +124,7 @@ class _MacrotaskQueue:
 # event loop), so that the callback may suspend (pyjs.run_sync). Such a call
 # returns a promise, so errors arrive as rejection. Without JSPI: None.
 # Nothing is returned and nothing is thrown: a timer has nobody to report to.
-_js_once_callback = js.Function(
+_js_once_callback = js_function(
     "f",
     "call_promising",
     """
@@ -630,10 +629,18 @@ class _ThreadLoop(asyncio.BaseEventLoop):
 
     Such a thread may block (it is a web worker of its own), so this is a
     normal event loop: `run_forever` / `run_until_complete` / `asyncio.run`
-    block until done. It waits with a `threading.Event` instead of a
-    selector (emscripten has no socket pair to wake a selector with), so it
-    has timers, tasks, futures and `call_soon_threadsafe`, but no sockets or
-    pipes. It does not use JavaScript: no awaiting of JavaScript promises.
+    block until done. It has timers, tasks, futures and
+    `call_soon_threadsafe`, but no sockets or pipes (emscripten has no
+    socket pair to wake a selector with).
+
+    How it waits when there is nothing to do:
+
+    - where the thread can suspend (JSPI, `pyjs.can_run_sync()` is True in
+      the thread): suspended on a JavaScript promise. The event loop of the
+      thread's web worker runs meanwhile, so JavaScript promises settle and
+      can be awaited: ``await js.fetch(url)`` works in a thread.
+    - otherwise: blocked on a `threading.Event`. Nothing can happen in the
+      worker then, and a JavaScript promise that is awaited never settles.
     """
 
     def __init__(self):
@@ -641,9 +648,25 @@ class _ThreadLoop(asyncio.BaseEventLoop):
         self._wakeup = threading.Event()
         # BaseEventLoop waits with `self._selector.select(timeout)`
         self._selector = self
+        # for the suspended wait: the loop's thread, its waiter (JavaScript,
+        # made when first needed), and whether it is waiting right now
+        self._thread = pyjs_core._thread_id()
+        self._waiter = None
+        self._waiting = False
 
     def select(self, timeout):
-        self._wakeup.wait(timeout)
+        if timeout != 0 and can_run_sync():
+            if self._waiter is None:
+                self._waiter = _js_make_waiter()
+            self._waiting = True
+            try:
+                # (set meanwhile by another thread: it wakes us at once)
+                if not self._wakeup.is_set():
+                    pyjs_core.run_sync(self._waiter.wait(-1 if timeout is None else timeout * 1000))
+            finally:
+                self._waiting = False
+        else:
+            self._wakeup.wait(timeout)
         # (a callback added after this makes the next timeout 0: none is lost)
         self._wakeup.clear()
         return ()
@@ -653,6 +676,63 @@ class _ThreadLoop(asyncio.BaseEventLoop):
 
     def _write_to_self(self):
         self._wakeup.set()
+        if self._waiting:
+            if pyjs_core._thread_id() == self._thread:
+                self._waiter.wake()
+            else:
+                try:
+                    pyjs_core._call_on_thread(self._thread, self._wake)
+                except RuntimeError:
+                    pass  # the thread is gone
+
+    def _wake(self):
+        if self._waiter is not None:
+            self._waiter.wake()
+
+    # While the loop is suspended, callbacks of JavaScript (a promise that
+    # settled) run in this thread and schedule things: the loop must wake up
+    # for them. (BaseEventLoop does not expect anything to happen in its own
+    # thread while it waits.)
+    def call_soon(self, callback, *args, context=None):
+        handle = super().call_soon(callback, *args, context=context)
+        if self._waiting:
+            self._write_to_self()
+        return handle
+
+    def call_at(self, when, callback, *args, context=None):
+        handle = super().call_at(when, callback, *args, context=context)
+        if self._waiting:
+            self._write_to_self()
+        return handle
+
+
+# What a _ThreadLoop suspends on: `wait(ms)` is a promise that settles after
+# `ms` milliseconds (negative: never) or when `wake()` is called.
+_js_make_waiter = js_function(
+    """
+    let resolve = null;
+    let timer = null;
+    return {
+        wait(ms) {
+            return new Promise((r) => {
+                resolve = r;
+                timer = ms >= 0 ? setTimeout(() => this.wake(), ms) : null;
+            });
+        },
+        wake() {
+            if (resolve !== null) {
+                const r = resolve;
+                resolve = null;
+                if (timer !== null) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+                r();
+            }
+        },
+    };
+    """
+)
 
 
 # Type issue fixed in next release of mypy (0.940)

@@ -9,6 +9,8 @@
 // an error as return code + the thrown value in the result slot (`fail`).
 // A function without a result slot (bufferCopy) returns a return code only.
 import {
+  GLOBAL_THIS_HANDLE,
+  MODULE_HANDLE,
   PYPROXY,
   pyProxyJsFlags,
   bindThis,
@@ -27,7 +29,7 @@ import {
   writePythonError,
 } from "./codec";
 import { TOO_DEEP, copyOfMemory, fromStream, toStream } from "./deep";
-import { canRunSync, jspi } from "./jspi";
+import { canRunSync, jspi, thread } from "./jspi";
 import { PythonError, destroyBorrowed } from "./pyproxy";
 import { StackState } from "./stack_state";
 
@@ -546,8 +548,12 @@ export function op(op: Op, h: number, arg: number, arg2: number, out: number): n
         borrowed = takeBorrowed();
         break;
       case Op.GLOBAL:
-        result = h === 0 ? globalThis : Module;
-        break;
+        // (with the handle that means this object in every thread, not a
+        // new one: see GLOBAL_THIS_HANDLE in codec.ts)
+        encode(h === 0 ? globalThis : Module, out, false);
+        hFree(HEAP32[out / 4 + 1]);
+        HEAP32[out / 4 + 1] = h === 0 ? GLOBAL_THIS_HANDLE : MODULE_HANDLE;
+        return Rc.OK;
       case Op.CREATE_PROXY: {
         // pyjs.create_proxy(obj). `arg` holds the Python object; decode makes
         // the PyProxy for it (owned: it lives until destroy()).
@@ -673,8 +679,25 @@ export function jspiAwait(h: number, out: number): number | Promise<number> {
   // back at the event loop level until the task resumes
   jspi.depth -= 1;
   jspi.canSuspend = false;
+  // In the worker of a thread, the code that suspends is either the thread's
+  // own (only possible while that is not suspended already) or a promising
+  // call made while it is suspended. The thread's own code must be resumed:
+  // emscripten ends a thread whose worker handles an event while nothing
+  // keeps the runtime alive.
+  if (thread.promising && !thread.suspended) {
+    thread.suspended = true;
+    task.ownCodeOfThread = true;
+    runtimeKeepalivePush();
+  }
+  // A thread that ended takes its suspended calls with it (threadEnd): they
+  // never resume, the promise below never settles.
+  const generation = thread.generation;
+  const never = new Promise<number>(() => {});
   return Promise.resolve(promise).then(
     (value) => {
+      if (generation !== thread.generation) {
+        return never;
+      }
       task.ok = true;
       task.value = value;
       // The promise of an async JavaScript function may resolve to one of
@@ -689,10 +712,18 @@ export function jspiAwait(h: number, out: number): number | Promise<number> {
       return token;
     },
     (error) => {
+      if (generation !== thread.generation) {
+        return never;
+      }
       task.value = error;
       return token;
     },
   );
+}
+
+/** the thread of this worker ended: its suspended calls are gone (thread.ts) */
+export function forgetSuspendedTasks(): void {
+  suspendedTasks.clear();
 }
 
 /** a task suspended in run_sync (jspiAwait), until jspiResume */
@@ -705,6 +736,8 @@ interface SuspendedTask {
   value: any;
   /** an owned PyProxy made to keep `value` usable, destroyed by jspiResume */
   copy?: any;
+  /** it is the Python code of the thread itself, not a promising call (see jspiAwait) */
+  ownCodeOfThread?: boolean;
 }
 
 const suspendedTasks = new Map<number, SuspendedTask>();
@@ -723,6 +756,10 @@ export function jspiResume(token: number, out: number): number {
   wasmExports.pyjs_restore_task_state(task.taskState);
   jspi.depth += 1;
   jspi.canSuspend = true;
+  if (task.ownCodeOfThread) {
+    thread.suspended = false;
+    runtimeKeepalivePop();
+  }
   if (!task.ok) {
     return fail(task.value, out);
   }

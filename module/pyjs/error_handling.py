@@ -19,7 +19,7 @@ available as `js_error`.
 
 from pyjs_core import JSProxy, global_this
 
-from ._threads import js_function
+from ._threads import THREADS, js_function
 
 __all__ = ["JSException"]
 
@@ -93,7 +93,15 @@ class JSException(RuntimeError):
         # `js_error` itself is always found, except while unpickling)
         if name == "js_error":
             raise AttributeError(name)
-        return getattr(self.js_error, name)
+        try:
+            return getattr(self.js_error, name)
+        except RuntimeError as error:
+            # The exception was raised in another thread (the result of a
+            # thread pool, ...): the JavaScript object stayed there. name,
+            # message and stack are Python strings and still here.
+            if THREADS and type(error) is RuntimeError and "belongs to another thread" in str(error):
+                raise AttributeError(name) from None
+            raise
 
     def __reduce__(self):
         # Pickled without the JavaScript object (that cannot leave the

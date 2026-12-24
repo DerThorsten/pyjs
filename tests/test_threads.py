@@ -1020,6 +1020,39 @@ def test_library_loaded_while_threads_start():
         os.environ["LD_LIBRARY_PATH"] = before
 
 
+def test_function_looked_up_with_dlsym_is_in_the_table_of_a_thread():
+    """A function that is looked up by name (dlsym, here by ctypes) and was
+    never used as a pointer gets a new slot in the function table. Each
+    thread has its own table and has to get the same slot.
+
+    (With wasm64 emscripten did not record the lookup: the tables of the
+    other threads stayed one slot short, a call through the pointer trapped
+    there with "table index is out of bounds"; emscripten-forge patch 0020.
+    So the thread looks at its table before it calls.)"""
+    import ctypes
+
+    table_length = "return Number(module.wasmTable.length);"
+    libc = ctypes.CDLL(None)
+    for name in ("emscripten_get_heap_max", "emscripten_stack_get_free", "emscripten_get_heap_size", "getppid"):
+        before = js.Function("module", table_length)(_module)
+        function = getattr(libc, name)
+        if js.Function("module", table_length)(_module) > before:
+            break
+    else:
+        pytest.skip("found no function that is not in the table yet")
+    function.restype = ctypes.c_size_t
+    slot = ctypes.cast(function, ctypes.c_void_p).value
+
+    def call():
+        if js.Function("module", table_length)(_module) <= slot:
+            return "the function is not in the table of this thread"
+        return function()
+
+    assert function() > 0
+    answer = in_thread(call)
+    assert isinstance(answer, int) and answer > 0, answer
+
+
 # ---------------------------------------------------------------------------
 # threading / queue / concurrent.futures / asyncio / time.sleep
 # ---------------------------------------------------------------------------

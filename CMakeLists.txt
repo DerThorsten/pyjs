@@ -44,6 +44,24 @@ option(PYJS_SDL3 "Enable SDL3 support (emscripten sdl3 port) in the runtime" ON)
 # like raylib; unlike GL it is not part of a MAIN_MODULE=1 runtime by default
 option(PYJS_GLFW "Enable GLFW 3 support in the runtime" ON)
 
+# Threads (emscripten pthreads): every Python thread but the main one is a web
+# worker (src/js/thread.ts). Needs a host environment built with threads
+# (python, the static libraries) and a cross-origin isolated page (shared
+# memory). A build whose compiler flags already have -pthread (the
+# emscripten-forge compiler package with threads) is a build with threads too.
+option(PYJS_THREADS "Build with threads (-pthread)" OFF)
+if("${CMAKE_CXX_FLAGS} $ENV{CXXFLAGS}" MATCHES "-pthread")
+    set(PYJS_THREADS ON)
+endif()
+# The web workers of the runtime are created when it starts: a thread cannot be
+# started in a worker that is created only then (the starting thread would have
+# to go back to its event loop first). So this is the number of Python threads
+# that can run at the same time; starting one more raises RuntimeError("can't
+# start new thread"). A JavaScript expression: the embedder can set
+# `pthreadPoolSize` on the Module (npm package: `moduleOptions`).
+set(PYJS_PTHREAD_POOL_SIZE "Module['pthreadPoolSize']??4" CACHE STRING
+    "-sPTHREAD_POOL_SIZE of the pyjs runtime (with PYJS_THREADS)")
+
 if(NOT DEFINED PY_VERSION)
     message(FATAL_ERROR "PY_VERSION is not set: pass the python version of the host environment, e.g. -DPY_VERSION=3.14")
 endif()
@@ -114,6 +132,10 @@ if(WASM64)
     target_compile_options(pyjs PUBLIC -m64)
     target_link_options(pyjs PUBLIC -m64)
 endif()
+if(PYJS_THREADS)
+    target_compile_options(pyjs PUBLIC -pthread)
+    target_link_options(pyjs PUBLIC -pthread)
+endif()
 # INTERFACE: reaches every executable linking pyjs (the runtime below, and via
 # the exported pyjsTargets.cmake e.g. xeus-python); the static lib itself does
 # not use webgpu.h
@@ -163,6 +185,18 @@ pyjs_link_if_builtin(_ssl libssl.a libcrypto.a)
 pyjs_link_if_builtin(_hashlib libcrypto.a)
 list(REMOVE_DUPLICATES PYTHON_OPTIONAL_LIBRARIES)
 
+# libexpat / libmpdec: next to the other libraries of python (older python
+# builds), or packages of their own in lib/
+set(PYTHON_STATIC_DIR ${HOST_PREFIX}/lib/python${PY_VERSION}/static)
+set(PYTHON_EXPAT_MPDEC)
+foreach(lib expat mpdec)
+    if(EXISTS ${PYTHON_STATIC_DIR}/lib${lib}.a)
+        list(APPEND PYTHON_EXPAT_MPDEC ${PYTHON_STATIC_DIR}/lib${lib}.a)
+    else()
+        list(APPEND PYTHON_EXPAT_MPDEC ${HOST_PREFIX}/lib/lib${lib}.a)
+    endif()
+endforeach()
+
 # what a python main module links (the static libraries of the host env)
 set(PYTHON_LIBRARIES
     ${HOST_PREFIX}/lib/libbz2.a
@@ -171,8 +205,7 @@ set(PYTHON_LIBRARIES
     ${HOST_PREFIX}/lib/libzstd.a
     ${PYTHON_OPTIONAL_LIBRARIES}
     ${HOST_PREFIX}/lib/libpython${PY_VERSION}.a
-    ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libexpat.a
-    ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libmpdec.a
+    ${PYTHON_EXPAT_MPDEC}
     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_BLAKE2.a
     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_MD5.a
     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_SHA1.a
@@ -213,6 +246,18 @@ target_link_options(pyjs_runtime_browser PRIVATE
     # src/extract.cpp uses embind
     "SHELL: -lembind"
 )
+if(PYJS_THREADS)
+    target_link_options(pyjs_runtime_browser PRIVATE
+        "SHELL: -sPTHREAD_POOL_SIZE=\"${PYJS_PTHREAD_POOL_SIZE}\""
+        # (a thread beyond the pool: an error, not a deadlock)
+        "SHELL: -sPTHREAD_POOL_SIZE_STRICT=2"
+        # `mainScriptUrlOrBlob`: the script the web workers load. Whoever
+        # loads the runtime as ES module must set it (the npm package does):
+        # a module has no document.currentScript to take the url from. The
+        # setting has no "add one": the others are emscripten's defaults.
+        "SHELL: -sINCOMING_MODULE_JS_API=ENVIRONMENT,arguments,canvas,dynamicLibraries,elementPointerLock,instantiateWasm,locateFile,monitorRunDependencies,noExitRuntime,noInitialRun,onAbort,onExit,onRuntimeInitialized,postRun,preInit,preRun,print,printErr,setStatus,statusMessage,stderr,stdin,stdout,thisProgram,wasm,websocket,mainScriptUrlOrBlob"
+    )
+endif()
 # graphics only in the runtime (not INTERFACE on pyjs: downstream executables
 # like xeus-python are not forced to link them)
 if(PYJS_WEBGL)

@@ -262,6 +262,31 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/zlib-static-1.3.2-h756b434_1.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/zstd-static-1.5.7-h7306392_3.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/noarch/emscripten-abi-6.0.8-h267e887_4.tar.bz2
+  host-wasm32-threads:
+    channels:
+    - url: https://repo.prefix.dev/emscripten-forge/7x-experimental/
+    - url: https://repo.prefix.dev/emscripten-forge/6x/
+    - url: https://conda.anaconda.org/conda-forge/
+    packages:
+      emscripten-wasm32:
+      - conda: https://repo.prefix.dev/conda-forge/noarch/nanobind-3.1.0-pyh5ded981_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libarchive-static-3.8.12-h076cf2f_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libbzip2-static-1.0.8-h63b50eb_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libexpat-dev-2.6.4-h42e5beb_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libexpat-static-2.6.4-h01aa1e4_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libffi-static-3.8.0-h42e5beb_2.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libpython-static-3.14.3-h_3dee405_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libsqlite-static-3.47.2-h63b50eb_5.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libxml2-dev-2.15.4-h5b7e2bd_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libxml2-static-2.15.4-h06da8bd_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libzlib-static-1.3.2-h63b50eb_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/mpdecimal-static-4.0.1-h63b50eb_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/numpy-2.5.5-py314hdab60bd_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-3.14.3-h_3dee405_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zlib-static-1.3.2-h869c51a_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zstd-static-1.6.0-h42e5beb_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
   host-wasm64:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -287,6 +312,31 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm64/zlib-static-1.3.2-h53add13_1.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm64/zstd-static-1.5.7-h3ceddcd_3.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/noarch/emscripten-abi-6.0.8-h267e887_4.tar.bz2
+  host-wasm64-threads:
+    channels:
+    - url: https://repo.prefix.dev/emscripten-forge/7x-experimental/
+    - url: https://repo.prefix.dev/emscripten-forge/6x/
+    - url: https://conda.anaconda.org/conda-forge/
+    packages:
+      emscripten-wasm64:
+      - conda: https://repo.prefix.dev/conda-forge/noarch/nanobind-3.1.0-pyh5ded981_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libarchive-static-3.8.12-hfe443c0_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libbzip2-static-1.0.8-h3cb78bd_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libexpat-dev-2.6.4-h615f60b_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libexpat-static-2.6.4-hfd1508a_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libffi-static-3.8.0-h615f60b_2.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libpython-static-3.14.3-h_3a8e228_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libsqlite-static-3.47.2-h3cb78bd_5.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libxml2-dev-2.15.4-he59052c_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libxml2-static-2.15.4-h62281cb_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libzlib-static-1.3.2-h3cb78bd_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/mpdecimal-static-4.0.1-h3cb78bd_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/numpy-2.5.5-py314hd4fd0cc_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-3.14.3-h_3a8e228_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zlib-static-1.3.2-h50024e9_1.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zstd-static-1.6.0-h615f60b_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
   npm-env-wasm32:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -298,6 +348,23 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/python-3.14.3-h_5161e14_8_cp314.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/noarch/emscripten-abi-6.0.8-h267e887_4.tar.bz2
+  npm-env-wasm32-threads:
+    channels:
+    - url: https://repo.prefix.dev/emscripten-forge/7x-experimental/
+    - url: https://repo.prefix.dev/emscripten-forge/6x/
+    - url: https://conda.anaconda.org/conda-forge/
+    packages:
+      emscripten-wasm32:
+      - conda: https://repo.prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/pip-26.3.1-pyh145f28c_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-3.14.3-h_3dee405_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-cjkcodecs-3.14.3-h_28563c6_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-lzma-3.14.3-h_28563c6_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-sqlite3-3.14.3-h_28563c6_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-ssl-3.14.3-h_28563c6_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-test-modules-3.14.3-h_28563c6_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
   npm-env-wasm64:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -309,6 +376,241 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm64/python-3.14.3-h_4b70090_8_cp314.tar.bz2
       - conda: https://repo.prefix.dev/emscripten-forge/6x/noarch/emscripten-abi-6.0.8-h267e887_4.tar.bz2
+  npm-env-wasm64-threads:
+    channels:
+    - url: https://repo.prefix.dev/emscripten-forge/7x-experimental/
+    - url: https://repo.prefix.dev/emscripten-forge/6x/
+    - url: https://conda.anaconda.org/conda-forge/
+    packages:
+      emscripten-wasm64:
+      - conda: https://repo.prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/pip-26.3.1-pyh145f28c_0.conda
+      - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-3.14.3-h_3a8e228_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-cjkcodecs-3.14.3-h_254c352_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-lzma-3.14.3-h_254c352_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-sqlite3-3.14.3-h_254c352_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-ssl-3.14.3-h_254c352_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-test-modules-3.14.3-h_254c352_14_cp314.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+  threads:
+    channels:
+    - url: https://conda.anaconda.org/conda-forge/
+    - url: https://repo.prefix.dev/emscripten-forge/7x-experimental/
+    - url: https://repo.prefix.dev/emscripten-forge/6x/
+    packages:
+      linux-64:
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/astroid-4.4.2-py314h9e666f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/cmake-4.5.1-h35f8eb4_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/esbuild-0.28.1-hfc2019e_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/gh-2.108.0-hfc2019e_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/greenlet-3.5.6-py314hf3b331d_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/keyutils-1.6.3-hebe6cf0_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/krb5-1.22.5-h60a1d8a_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlidec-1.2.1-ha411449_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlienc-1.2.1-h018ffa1_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libcurl-8.24.0-h4c5f8ca_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libedit-3.1.20260512-pl5321h373387f_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libev-4.33-h280c20c_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libmpdec-4.0.0-hb03c661_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libnghttp2-1.72.0-hc5e5977_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libpsl-0.23.3-h7fe8442_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libpython-3.14.11-hd51c5da_100_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h1814cea_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/markupsafe-3.0.4-py314h93e9acf_5.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/nodejs-26.15.1-hcdbb10b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/playwright-1.66.1-hd412ae8_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pydantic-core-2.50.5-py314h7e8cd81_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.11-heae1dce_100_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.5-py314h93e9acf_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/rhash-1.4.6-hb03c661_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/watchfiles-1.3.0-ha65546b_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/websockets-17.4-py314hfe1a184_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/yaml-0.2.7-hebe6cf0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.6.0-h5c3369b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/accessible-pygments-0.0.5-pyh5ded981_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/alabaster-1.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/babel-2.19.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/beautifulsoup4-4.15.0-pyha770c72_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/click-8.1.8-pyh707e725_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/cpython-3.14.11-py314hd8ed1ab_100.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/docutils-0.22.4-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/empack-6.0.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/idna-3.22-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/imagesize-2.0.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/jinja2-3.1.6-pyhcf101f3_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.4.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/mdit-py-plugins-0.8.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/myst-parser-5.2.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/networkx-3.7-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/platformdirs-4.16.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/playwright-python-1.66.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pydantic-2.14.4-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pydata-sphinx-theme-0.25.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pygments-2.21.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python-abi3-3.14-hab9af60_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python-gil-3.14.11-h4df99d1_100.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/requests-2.34.2-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/roman-numerals-4.1.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/shellingham-1.5.4-pyhd8ed1ab_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/snowballstemmer-3.2.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.6-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-9.2.0-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-autoapi-3.9.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-autobuild-2025.8.25-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-applehelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-devhelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-htmlhelp-2.1.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-jsmath-2.0.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-mermaid-2.1.1-pyh5ded981_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-qthelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-serializinghtml-2.0.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/starlette-1.11.2-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.29.5-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing-extensions-4.16.0-h69aa097_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing-inspection-0.4.5-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_15.conda
+      osx-arm64:
+      - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/accessible-pygments-0.0.5-pyh5ded981_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/alabaster-1.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/babel-2.19.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/beautifulsoup4-4.15.0-pyha770c72_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/charset-normalizer-3.5.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/click-8.1.8-pyh707e725_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/cpython-3.14.11-py314hd8ed1ab_100.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/docutils-0.22.4-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/empack-6.0.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/idna-3.22-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/imagesize-2.0.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/jinja2-3.1.6-pyhcf101f3_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.4.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/mdit-py-plugins-0.8.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/myst-parser-5.2.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/networkx-3.7-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/platformdirs-4.16.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/playwright-python-1.66.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pydantic-2.14.4-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pydata-sphinx-theme-0.25.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/pygments-2.21.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python-abi3-3.14-hab9af60_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python-gil-3.14.11-h4df99d1_100.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/requests-2.34.2-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/roman-numerals-4.1.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/shellingham-1.5.4-pyhd8ed1ab_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/snowballstemmer-3.2.1-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.6-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-9.2.0-pyhc364b38_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-autoapi-3.9.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-autobuild-2025.8.25-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-applehelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-devhelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-htmlhelp-2.1.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-jsmath-2.0.0-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-mermaid-2.1.1-pyh5ded981_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-qthelp-2.0.0-pyhd8ed1ab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/sphinxcontrib-serializinghtml-2.0.0-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/starlette-1.11.2-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.29.5-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing-extensions-4.16.0-h69aa097_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing-inspection-0.4.5-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/astroid-4.4.2-py314hb1e8f34_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/cmake-4.5.2-hc2e00b1_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/esbuild-0.28.1-hf76c51c_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/gh-2.108.0-h2ef8fd1_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/greenlet-3.5.6-py314hd38aa5a_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/icu-79.1-py311h7f96da7_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/krb5-1.22.5-h1ffefc8_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libabseil-20260817.0-cxx17_h08226d7_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libbrotlicommon-1.2.1-h1dcdb26_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libbrotlidec-1.2.1-h5295a6a_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libbrotlienc-1.2.1-h2ddc9cb_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcurl-8.24.0-h48bb406_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.7-hc645fd0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libedit-3.1.20260512-pl5321h26f1114_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libev-4.33-h1a92334_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libexpat-2.11.0-h367fcd6_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libffi-3.7.0-h47dc5ef_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/liblzma-5.8.5-hd9a3630_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libmpdec-4.0.0-h84a0fba_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libnghttp2-1.72.0-hf8569fa_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpsl-0.23.3-h697dbc8_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpython-3.14.11-h0af5753_100_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libsqlite-3.55.0-he18a9e5_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libssh2-1.11.1-hbf2880b_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/markupsafe-3.0.4-py314he08ecf6_5.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/nodejs-26.15.1-ha9252c2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/openssl-3.6.5-h55eecbc_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/playwright-1.66.1-h94f5d84_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/pydantic-core-2.50.5-py314h50bbb68_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/python-3.14.11-h44ed58d_100_cp314.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/pyyaml-6.0.5-py314h0e0a800_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/rhash-1.4.6-h84a0fba_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/watchfiles-1.3.0-haff0fb3_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/websockets-17.4-py314hb910c9e_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/yaml-0.2.7-h4c53d1a_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_15.conda
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -336,6 +638,16 @@ packages:
   run_exports: {}
   size: 610670
   timestamp: 1794873140811
+- conda: https://conda.anaconda.org/conda-forge/linux-64/astroid-4.4.2-py314h9e666f3_0.conda
+  sha256: 1692098243e2c6a1a427cc83b4b3aca82637bed3c742d87a7edf04e0e7052347
+  md5: c9d5b640ed8f8c8ff01a65cff15ff73e
+  depends:
+  - python
+  - python_abi 3.14.* *_cp314
+  license: LGPL-2.1-or-later
+  run_exports: {}
+  size: 645204
+  timestamp: 1797737384531
 - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
   sha256: 1a0d382c515ebf55f8ee1f38c8b81bc95af5c2acc42ad53b66bc5df932032f96
   md5: e675fabcf81499adc7edf58124fb1e01
@@ -377,6 +689,27 @@ packages:
   run_exports: {}
   size: 212812
   timestamp: 1795433160219
+- conda: https://conda.anaconda.org/conda-forge/linux-64/cmake-4.5.1-h35f8eb4_1.conda
+  sha256: ac964d8ac84ae6417d7422a10aec6b5634e9c7ae931b0aa45d7d82167f890249
+  md5: d46e1245d82d766aa931edd24fd45b47
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=15
+  - libgcc >=15
+  - zstd >=1.6.0,<1.7.0a0
+  - rhash >=1.4.6,<2.0a0
+  - liblzma >=5.8.3,<6.0a0
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - libcurl >=8.23.0,<9.0a0
+  - libuv >=1.52.1,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 27334888
+  timestamp: 1795676815498
 - conda: https://conda.anaconda.org/conda-forge/linux-64/cmake-4.5.1-hff7ac6b_0.conda
   sha256: a13f1ba82268f960108168340053a9b54cb45107551a22453a94079ab62c9723
   md5: d6924419b94202ebbadfb702fd9789b8
@@ -414,6 +747,14 @@ packages:
   run_exports: {}
   size: 13746736
   timestamp: 1794995696348
+- conda: https://conda.anaconda.org/conda-forge/linux-64/gh-2.108.0-hfc2019e_0.conda
+  sha256: 663020791c5cf0dbc51d7de2dcfdfc324c67e53a463566f4cdf67b972c839fe4
+  md5: 84dbba6d6b865cbd2a760362164ed38f
+  license: Apache-2.0
+  license_family: APACHE
+  run_exports: {}
+  size: 13914887
+  timestamp: 1797464772070
 - conda: https://conda.anaconda.org/conda-forge/linux-64/greenlet-3.5.6-py314hf3b331d_1.conda
   sha256: 2e380479efab87d234de6065c885f645761b8b829fd0065b53c8334aa89f102f
   md5: 3de8c700f3f32a5fb955966ba90eb22d
@@ -454,6 +795,18 @@ packages:
     - keyutils >=1.6.3,<2.0a0
   size: 135295
   timestamp: 1786739238128
+- conda: https://conda.anaconda.org/conda-forge/linux-64/keyutils-1.6.3-hebe6cf0_2.conda
+  sha256: 924dd82710e33c07decb8e767a6ff6c2aaad812c350c8b933def7d90dc5d3e36
+  md5: b2a084770f7173be21349e862c6d7cbe
+  depends:
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  license: LGPL-2.1-or-later
+  run_exports:
+    weak:
+    - keyutils >=1.6.3,<2.0a0
+  size: 144202
+  timestamp: 1797774150347
 - conda: https://conda.anaconda.org/conda-forge/linux-64/krb5-1.22.2-hbc21106_2.conda
   sha256: 2a5c38c85e63df84c4e69ee71439841ce570d259ae3060627bb9a49a938d66f4
   md5: 53318d715316929a574f83591308b1f8
@@ -472,6 +825,35 @@ packages:
     - krb5 >=1.22.2,<1.23.0a0
   size: 1394333
   timestamp: 1786762112514
+- conda: https://conda.anaconda.org/conda-forge/linux-64/krb5-1.22.5-h60a1d8a_1.conda
+  sha256: 88d3bdc12db7b95dfd5eff2cbe100b46e570633c222b6223e377320c62422a6d
+  md5: bade7b1a7f7c413ecae2af655216eb63
+  depends:
+  - libstdcxx >=15
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  - keyutils >=1.6.3,<2.0a0
+  - libedit >=3.1.20260512,<3.2.0a0
+  - openssl >=3.5.10,<4.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - krb5 >=1.22.5,<1.23.0a0
+  size: 1528505
+  timestamp: 1797807757536
+- conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda
+  sha256: c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7
+  md5: e82d33173910cc8da8da4e51d732ff3e
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  constrains:
+  - binutils_impl_linux-64 2.46.1
+  license: GPL-3.0-only
+  license_family: GPL
+  run_exports: {}
+  size: 745094
+  timestamp: 1791565433030
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
   sha256: 901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28
   md5: 2362c70e7e79827c32db35547d9c179b
@@ -564,6 +946,26 @@ packages:
     - libcurl >=8.23.0,<9.0a0
   size: 505683
   timestamp: 1791990900844
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libcurl-8.24.0-h4c5f8ca_0.conda
+  sha256: 17b711741def9240527ec039955382e4207363a6b6a94d1169ac770ed8dffd0a
+  md5: ac17791573d3642c0bf3debec61d4278
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - krb5 >=1.22.3,<1.23.0a0
+  - libgcc >=15
+  - libnghttp2 >=1.71.0,<2.0a0
+  - libpsl >=0.23.1,<0.24.0a0
+  - libssh2 >=1.11.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  license: curl
+  license_family: MIT
+  run_exports:
+    weak:
+    - libcurl >=8.24.0,<9.0a0
+  size: 518992
+  timestamp: 1796814142108
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libedit-3.1.20260512-pl5321h373387f_0.conda
   sha256: 45301f14f4eb66da57cfaf2d265f3eeee73f8b07e99614ee3afc5b26eea91126
   md5: 27dbd7e2984b8fe48e069379636ccfdd
@@ -618,6 +1020,20 @@ packages:
     - libffi >=3.7.0,<3.8.0a0
   size: 68004
   timestamp: 1787753412298
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_10.conda
+  sha256: 33ebbb8512f7df4586553b20f8b3639cb7c317eff04f77157a24d5c5d9b7f108
+  md5: dbef2e45329b079f4d861b667eb59146
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - _openmp_mutex >=4.5
+  constrains:
+  - libgcc-ng ==16.2.0=*_10
+  - libgomp 16.2.0 he0feb66_10
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  run_exports: {}
+  size: 1060938
+  timestamp: 1797949340256
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda
   sha256: e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea
   md5: 735629b400b70eeab21a2ba8f5b1c2ce
@@ -632,6 +1048,18 @@ packages:
   run_exports: {}
   size: 1058444
   timestamp: 1790303109576
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda
+  sha256: 8f10809bcc745bca927dabc57eac358045e22aa1382a07af40253d2c55b9dfd8
+  md5: bf4c46a4dd4a9451faa0829433aa37ca
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  run_exports:
+    strong:
+    - _openmp_mutex >=4.5
+  size: 645351
+  timestamp: 1797949289479
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
   sha256: 92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758
   md5: d904c7ddd95e026254b4b80808ee9e12
@@ -658,6 +1086,20 @@ packages:
     - liblzma >=5.8.3,<6.0a0
   size: 112995
   timestamp: 1786348617826
+- conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
+  sha256: 1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb
+  md5: 80a9f8c93cdc9aa695506875239d04b7
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  constrains:
+  - xz 5.8.5.*
+  license: 0BSD
+  run_exports:
+    weak:
+    - liblzma >=5.8.5,<6.0a0
+  size: 115804
+  timestamp: 1796411095650
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libmpdec-4.0.0-hb03c661_2.conda
   sha256: 46820b4a835e175940ae20bec00fdddaff804cda27a1408ab1b95e77a2196437
   md5: fcfed1dc5053eb1901b66e7b1fc32588
@@ -688,6 +1130,25 @@ packages:
     - libnghttp2 >=1.71.0,<2.0a0
   size: 822778
   timestamp: 1793628201366
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libnghttp2-1.72.0-hc5e5977_0.conda
+  sha256: 86ecf53b336ab32800724bfd8c989b35460d2262e1017cbe34b969762909d325
+  md5: 472eb1c92b08be49d612efafb9732a4f
+  depends:
+  - libev >=4.33,<5.0a0
+  - libgcc >=15
+  - libstdcxx >=15
+  - __glibc >=2.17,<3.0.a0
+  - libev >=4.33,<4.34.0a0
+  - c-ares >=1.34.9,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - libnghttp2 >=1.72.0,<2.0a0
+  size: 833746
+  timestamp: 1797927575875
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libpsl-0.23.1-h7fe8442_2.conda
   sha256: 68d48a7cd3e0fc8d7980dd13467d5a2dc937c09f68ccee53b9b0c5a4f569db58
   md5: 3a377a6b03bcad2601a820b07fab0c64
@@ -703,6 +1164,21 @@ packages:
     - libpsl >=0.23.1,<0.24.0a0
   size: 72612
   timestamp: 1793221942214
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libpsl-0.23.3-h7fe8442_0.conda
+  sha256: 705bb5a6ecdbcf79f2d093e90c36377a04a216f481abe9dc40c287a3f8048121
+  md5: 69a440e3b440f72a06f924519b82b617
+  depends:
+  - libstdcxx >=15
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  - icu >=79.1,<80.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - libpsl >=0.23.3,<0.24.0a0
+  size: 73411
+  timestamp: 1797974389615
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libpython-3.14.10-hd51c5da_100_cp314.conda
   build_number: 100
   sha256: 3b9f11f136074f81db3ca56f2f514f466456dbab1189e68b3681b53387043daa
@@ -716,6 +1192,19 @@ packages:
     - libpython >=3.14,<4.0a0
   size: 10589254
   timestamp: 1793015132429
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libpython-3.14.11-hd51c5da_100_cp314.conda
+  build_number: 100
+  sha256: 4bfac692f9bd88592077bec93e48ec74c7349f576f36aa8630926da47a210e02
+  md5: f0b31f957952a385328ea534e1c1eea1
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  license: Python-2.0
+  run_exports:
+    weak:
+    - libpython >=3.14,<4.0a0
+  size: 10615320
+  timestamp: 1796778881512
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.54.1-hf739112_1.conda
   sha256: 4166191b6e9322e8ea124400b7f063aba317ef46d4873f82ef472734f91ddd8c
   md5: 5c95bcc875a77e89afab63821a504e3f
@@ -730,6 +1219,35 @@ packages:
     - libsqlite >=3.54.1,<4.0a0
   size: 984977
   timestamp: 1793051582594
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda
+  sha256: 0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de
+  md5: 42998cad7131a280750b178b7950d6a8
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - icu >=79.1,<80.0a0
+  - libgcc >=15
+  - libzlib >=1.3.2,<2.0a0
+  license: blessing
+  run_exports:
+    weak:
+    - libsqlite >=3.55.0,<4.0a0
+  size: 1002084
+  timestamp: 1796702239975
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h1814cea_3.conda
+  sha256: b797f345ab2f93a79650d3ff867564aec7ee1b2b68fe694e07d893aa15f330f1
+  md5: f04c7940220da603fbc4d09f1996e674
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports:
+    weak:
+    - libssh2 >=1.11.1,<2.0a0
+  size: 311642
+  timestamp: 1796413705033
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h6154650_1.conda
   sha256: 7e463000fa1cba3f3a6597b776f6ab301d425a96e3bc20d0d9d76a3b9f237aa3
   md5: 5c526561e1d2a2e071941174eae84557
@@ -745,6 +1263,19 @@ packages:
     - libssh2 >=1.11.1,<2.0a0
   size: 306045
   timestamp: 1786713107897
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_10.conda
+  sha256: e1f2d7ab4cbb175629a609b0386d20db4ef0b7da3dcf2775c130fd0a994ddb44
+  md5: 0052466f2ef18ecca8cc7957861bd732
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc 16.2.0 ha9f2e26_10
+  constrains:
+  - libstdcxx-ng ==16.2.0=*_10
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  run_exports: {}
+  size: 6621112
+  timestamp: 1797949355624
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
   sha256: fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745
   md5: 9b6707e0caca917fa6ea9ee473f37a5d
@@ -798,6 +1329,20 @@ packages:
     - libzlib >=1.3.2,<2.0a0
   size: 63713
   timestamp: 1785362952714
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
+  sha256: 0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3
+  md5: 81a4f5e446f547da7bdf1f5317e48c1b
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  constrains:
+  - zlib 1.3.2 *_4
+  license: Zlib
+  license_family: Other
+  run_exports:
+    weak:
+    - libzlib >=1.3.2,<2.0a0
+  size: 64244
+  timestamp: 1796315740249
 - conda: https://conda.anaconda.org/conda-forge/linux-64/markupsafe-3.0.4-py314h93e9acf_5.conda
   sha256: c816f30e73bb9b4fe7536ec60a4c51887ebff3bb9dc3dadf8b4b84c7b67f6743
   md5: caf87b9ce9145d95afaa17346963e831
@@ -852,6 +1397,33 @@ packages:
     - nodejs >=26.13.1,<27.0a0
   size: 20660002
   timestamp: 1794558522772
+- conda: https://conda.anaconda.org/conda-forge/linux-64/nodejs-26.15.1-hcdbb10b_0.conda
+  sha256: ce35ba7b9b2eb526444a79cc4736b3ab107d1a0c087b9ba02957b6f7c0829a30
+  md5: 71dc20f31acbe2bb985b619254811086
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libstdcxx >=15
+  - libgcc >=15
+  - libbrotlicommon >=1.2.1,<1.3.0a0
+  - libbrotlienc >=1.2.1,<1.3.0a0
+  - libbrotlidec >=1.2.1,<1.3.0a0
+  - c-ares >=1.34.9,<2.0a0
+  - libnghttp2 >=1.71.0,<2.0a0
+  - icu >=79.1,<80.0a0
+  - libabseil >=20260817.0,<20260818.0a0
+  - libabseil * cxx17*
+  - openssl >=3.5.10,<4.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  - libuv >=1.52.1,<2.0a0
+  - libsqlite >=3.55.0,<4.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - nodejs >=26.15.1,<27.0a0
+  size: 20769169
+  timestamp: 1797543966637
 - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
   sha256: 9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c
   md5: 5a51a2ea653f120240b1a9bf76e0aae9
@@ -877,6 +1449,17 @@ packages:
   run_exports: {}
   size: 2963210
   timestamp: 1794636939368
+- conda: https://conda.anaconda.org/conda-forge/linux-64/playwright-1.66.1-hd412ae8_0.conda
+  sha256: b2cbb617234fec53256fba27809324b400b37d7492e34207768c09fa2e90f087
+  md5: 2b9b57be749521061f6b479c5a0ce643
+  depends:
+  - nodejs
+  - nodejs >=26.15.1,<27.0a0
+  license: Apache-2.0
+  license_family: APACHE
+  run_exports: {}
+  size: 2996117
+  timestamp: 1797576589576
 - conda: https://conda.anaconda.org/conda-forge/linux-64/pydantic-core-2.50.5-py314h7e8cd81_0.conda
   sha256: cbcd8cb6a4356fa48671869671c159548facd900eae091df980b53916c2eaa39
   md5: d5c269c2e79865d4400b0c7cc2ac4c77
@@ -926,6 +1509,39 @@ packages:
   size: 26698311
   timestamp: 1793015162391
   python_site_packages_path: lib/python3.14/site-packages
+- conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.11-heae1dce_100_cp314.conda
+  build_number: 100
+  sha256: 8c3e7b1811bbee55417649d4b20b4562873b35e44c62273df2f45c80bf735151
+  md5: ffa823a9ccd252f54351a0ca26e8d686
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - bzip2 >=1.0.8,<2.0a0
+  - ld_impl_linux-64 >=2.36.1
+  - libexpat >=2.11.0,<3.0a0
+  - libffi >=3.7.0,<3.8.0a0
+  - libgcc >=15
+  - liblzma >=5.8.5,<6.0a0
+  - libmpdec >=4.0.0,<5.0a0
+  - libpython 3.14.11 hd51c5da_100_cp314
+  - libsqlite >=3.55.0,<4.0a0
+  - libuuid >=2.42.4,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - openssl >=3.5.10,<4.0a0
+  - python_abi 3.14.* *_cp314
+  - readline >=8.3,<9.0a0
+  - tk >=8.6.13,<8.7.0a0
+  - tzdata
+  - zstd >=1.6.0,<1.7.0a0
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+    noarch:
+    - python
+  size: 26687518
+  timestamp: 1796778914664
+  python_site_packages_path: lib/python3.14/site-packages
 - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
   sha256: 566189ab3e3708aa1d9bb8faff07d56e68da5ebd14a223c3ce06c9accc6fdea3
   md5: 5bb11815adf77bf5406b3b07deeac7dd
@@ -941,6 +1557,36 @@ packages:
   run_exports: {}
   size: 226459
   timestamp: 1795255203641
+- conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.5-py314h93e9acf_0.conda
+  sha256: 6a10d9b32494681051ce1d6519dba57a89478f168221889574f983fe11ca88a8
+  md5: b35c312fcd81f5303eb2185ea62fa4d3
+  depends:
+  - python
+  - yaml
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  - yaml >=0.2.7,<0.3.0a0
+  - python_abi 3.14.* *_cp314
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 231039
+  timestamp: 1797340385699
+- conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda
+  sha256: ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb
+  md5: 2a6fecc9661378a6a5d79e8df9e2ed19
+  depends:
+  - ncurses
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  - ncurses >=6.6,<7.0a0
+  license: GPL-3.0-only
+  license_family: GPL
+  run_exports:
+    weak:
+    - readline >=8.3,<9.0a0
+  size: 376984
+  timestamp: 1796991182402
 - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-hd6e31c0_1.conda
   sha256: 01b3fe073a66e321970d09e04b388708f8cbdca5cdfbfcb7c9eeb470ad10383d
   md5: 69c01c781e7c8190bbdaf79e3848c5ca
@@ -1016,6 +1662,19 @@ packages:
   run_exports: {}
   size: 444511
   timestamp: 1793534365474
+- conda: https://conda.anaconda.org/conda-forge/linux-64/websockets-17.4-py314hfe1a184_2.conda
+  sha256: f3df4b55fcc28daa969e9a30b1104af88cdac9bff1b3c4f8d4b2dd91c671ecbd
+  md5: d7c52133fdebbcbce896a90b92eec686
+  depends:
+  - python
+  - libgcc >=15
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.14.* *_cp314
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 444812
+  timestamp: 1796087498953
 - conda: https://conda.anaconda.org/conda-forge/linux-64/yaml-0.2.7-hebe6cf0_0.conda
   sha256: ddd9a2d5f0f792d3c030125a37ba5ce6e118277136b26f0f3a544956a069637a
   md5: 5023d532a3077306e516472a5906bf33
@@ -1042,6 +1701,19 @@ packages:
     - zstd >=1.5.7,<1.6.0a0
   size: 601301
   timestamp: 1786599621503
+- conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.6.0-h5c3369b_0.conda
+  sha256: 9be09472e95d66a2785b4cea74e7705b3da1e31202d5fcf6127aaa4d8557eb61
+  md5: 8002e3b2017e23ae83c2952332582a29
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports:
+    weak:
+    - zstd >=1.6.0,<1.7.0a0
+  size: 507257
+  timestamp: 1795494310130
 - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
   sha256: 2a7204314663eeda5dec482a956f0e2eaf289bd5b9953eaaaad0e81aa64638f2
   md5: 3845f3d75991bae0fb90884662f4327c
@@ -1053,6 +1725,18 @@ packages:
   run_exports: {}
   size: 8144
   timestamp: 1784221492234
+- conda: https://conda.anaconda.org/conda-forge/noarch/accessible-pygments-0.0.5-pyh5ded981_2.conda
+  sha256: ef861bac0cc3e3af625669edc92d904461e2d2919f9311cd9552af659e0ef11c
+  md5: 3e26ad3aa956cd910a95719b48e4d440
+  depends:
+  - python >=3.11
+  - pygments
+  - python
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 1382790
+  timestamp: 1796916802725
 - conda: https://conda.anaconda.org/conda-forge/noarch/accessible-pygments-0.0.5-pyhd8ed1ab_1.conda
   sha256: 1307719f0d8ee694fc923579a39c0621c23fdaa14ccdf9278a5aac5665ac58e9
   md5: 74ac5069774cdbc53910ec4d631a3999
@@ -1126,6 +1810,19 @@ packages:
   run_exports: {}
   size: 7684321
   timestamp: 1772555330347
+- conda: https://conda.anaconda.org/conda-forge/noarch/babel-2.19.0-pyh5ded981_0.conda
+  sha256: 033ca23c853d56462c8cde1e1cedb477ce9d220132a2542835387ea1bc16e6e8
+  md5: 776a540aa8bc166c67a116e6c9a96987
+  depends:
+  - python >=3.11
+  - python
+  constrains:
+  - pytz >=2015.7
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 8311822
+  timestamp: 1795734188932
 - conda: https://conda.anaconda.org/conda-forge/noarch/beautifulsoup4-4.15.0-pyha770c72_0.conda
   sha256: aed4b9dcf68ec2a75e5645fed14d77fd884d38d2e52bfa6ef4b278d90cd88781
   md5: 3b261da3fe9b4168738712832410b022
@@ -1199,6 +1896,17 @@ packages:
   run_exports: {}
   size: 52072
   timestamp: 1793014778194
+- conda: https://conda.anaconda.org/conda-forge/noarch/cpython-3.14.11-py314hd8ed1ab_100.conda
+  noarch: generic
+  sha256: b3249b1f3f0afc34849d8efc35f79835fed9a5ff58ca8634b9eec76625f881d0
+  md5: e1082b1d7ad36fcd999eaf94634ea976
+  depends:
+  - python >=3.14,<3.15.0a0
+  - python_abi * *_cp314
+  license: Python-2.0
+  run_exports: {}
+  size: 51392
+  timestamp: 1796778513441
 - conda: https://conda.anaconda.org/conda-forge/noarch/docutils-0.22.4-pyhd8ed1ab_0.conda
   sha256: 0d605569a77350fb681f9ed8d357cc71649b59a304099dc9d09fbeec5e84a65e
   md5: d6bd3cd217e62bbd7efe67ff224cd667
@@ -1247,6 +1955,17 @@ packages:
   run_exports: {}
   size: 178572
   timestamp: 1790020377150
+- conda: https://conda.anaconda.org/conda-forge/noarch/idna-3.22-pyh5ded981_0.conda
+  sha256: 5c3461e06b967cc5c10d44fd8808923e5e69bf8ba4e4c81d8a89035a60a0db05
+  md5: 9fdb75c6615e27bcc9334f8c7d929ee5
+  depends:
+  - python >=3.11
+  - python
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 180228
+  timestamp: 1796998177875
 - conda: https://conda.anaconda.org/conda-forge/noarch/imagesize-2.0.1-pyhd8ed1ab_0.conda
   sha256: 4e787f9ccc31053ccea56d98ecd284a4f788988a3f9c4627db72fdd0b127529b
   md5: ebc56022e4ef7e74a829be94c53797ca
@@ -1280,6 +1999,17 @@ packages:
   run_exports: {}
   size: 74305
   timestamp: 1794422554733
+- conda: https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.4.0-pyhd8ed1ab_0.conda
+  sha256: b04d11cb8a27bf00ec3c69644a661aee740cafd6d79f91c85d9268c67ba083f2
+  md5: 9c10c24fec7682bd5f2d205ee37dc00e
+  depends:
+  - mdurl >=0.1,<1
+  - python >=3.10
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 76660
+  timestamp: 1797886537896
 - conda: https://conda.anaconda.org/conda-forge/noarch/mdit-py-plugins-0.7.0-pyhd8ed1ab_0.conda
   sha256: 9757a597362961195f6bf0cb93b77ed41814f8461fb99e5728a676193d676b1a
   md5: b3f1ff606285e87cb76017e004d3b463
@@ -1291,6 +2021,17 @@ packages:
   run_exports: {}
   size: 56027
   timestamp: 1794422336457
+- conda: https://conda.anaconda.org/conda-forge/noarch/mdit-py-plugins-0.8.0-pyhd8ed1ab_0.conda
+  sha256: e6ef4933ff1b98c1674be1ae7dea3d26110d22e8abe00bf80a94234b194b4f6b
+  md5: 0e7ac2104f4cd1ace0002dd467669b1b
+  depends:
+  - markdown-it-py >=3.0.0,<5.0.0
+  - python >=3.10
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 61156
+  timestamp: 1797626359400
 - conda: https://conda.anaconda.org/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda
   sha256: 78c1bbe1723449c52b7a9df1af2ee5f005209f67e40b6e1d3c7619127c43b1c7
   md5: 592132998493b3ff25fd7479396e8351
@@ -1354,6 +2095,17 @@ packages:
   run_exports: {}
   size: 93566
   timestamp: 1795184777947
+- conda: https://conda.anaconda.org/conda-forge/noarch/platformdirs-4.16.0-pyh5ded981_0.conda
+  sha256: d878900739cac3dcd1a25ba0b73306fcc9c0db5d7961edbe8be4f3f6e56fac95
+  md5: 761148d493b6e542b5ec90de345dcc3c
+  depends:
+  - python >=3.11
+  - python
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 96715
+  timestamp: 1797602910285
 - conda: https://conda.anaconda.org/conda-forge/noarch/playwright-python-1.65.2-pyh5ded981_0.conda
   sha256: 89b9e82066ec5f89c32ae842a68f1c07a25ff44850b22dea6a1b542668585906
   md5: 8f94e667b0abe81e438dd9a49f0c5e61
@@ -1368,6 +2120,19 @@ packages:
   run_exports: {}
   size: 280078
   timestamp: 1794637380918
+- conda: https://conda.anaconda.org/conda-forge/noarch/playwright-python-1.66.1-pyh5ded981_0.conda
+  sha256: 4743d70b80a866d2e6140dad01de13b60abc3df397c47186bc8a6eace47e19bc
+  md5: 61fc7d92987f9810e670c32c97f0370b
+  depends:
+  - greenlet >=3.1.1,<4
+  - playwright
+  - python >=3.11
+  - python
+  license: Apache-2.0
+  license_family: APACHE
+  run_exports: {}
+  size: 285085
+  timestamp: 1797620701172
 - conda: https://conda.anaconda.org/conda-forge/noarch/pydantic-2.14.4-pyh5ded981_0.conda
   sha256: d010123c72bc95bd3e101b9f1a0ba345e82237f743fa8cb010931781867c4b44
   md5: 7d1c1c1a2f13cdd32eb4fafbef4d2ce7
@@ -1402,6 +2167,25 @@ packages:
   run_exports: {}
   size: 847915
   timestamp: 1793637713776
+- conda: https://conda.anaconda.org/conda-forge/noarch/pydata-sphinx-theme-0.25.0-pyh5ded981_0.conda
+  sha256: 0e4b76fdca5c63be65700b356ad043430e84b9e6871fdb9459a9a68285ac0fcd
+  md5: f1f2fac68d930efa266a760d95f24d7a
+  depends:
+  - accessible-pygments
+  - babel
+  - beautifulsoup4
+  - docutils !=0.17.0
+  - jinja2
+  - pygments >=2.7
+  - python >=3.11
+  - requests
+  - sphinx >=8.2,<10.0
+  - python
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 850758
+  timestamp: 1796746133745
 - conda: https://conda.anaconda.org/conda-forge/noarch/pyee-13.0.1-pyhd8ed1ab_0.conda
   sha256: 938ab8d67ec0183f0a920eccbf34677d1f10ad4e73377ee60b9635734e834bf5
   md5: eadf0f76d9121a6297be754e9d7cc099
@@ -1424,6 +2208,17 @@ packages:
   run_exports: {}
   size: 959376
   timestamp: 1786995678795
+- conda: https://conda.anaconda.org/conda-forge/noarch/pygments-2.21.1-pyh5ded981_0.conda
+  sha256: b62cd638f5c5f82397a3bcac27abdbd05558ac6618bca505556a62ea75144d55
+  md5: 3d05314dab77426ef73571c3889e482e
+  depends:
+  - python >=3.11
+  - python
+  license: BSD-2-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 962623
+  timestamp: 1798022145652
 - conda: https://conda.anaconda.org/conda-forge/noarch/python-abi3-3.14-hab9af60_3.conda
   sha256: 08352ff94fe1689afb5f71e67d769cb0e15ab97f0b708b4e52b94209e1314faf
   md5: ad28909b755a16c4f0d3fc8dfbff6fc7
@@ -1449,6 +2244,16 @@ packages:
   run_exports: {}
   size: 52037
   timestamp: 1793014785617
+- conda: https://conda.anaconda.org/conda-forge/noarch/python-gil-3.14.11-h4df99d1_100.conda
+  sha256: 1caec0285a19e5316e349c28f5fcdcde04221ecab8f08ec7dbcb5af0a16446cb
+  md5: b55369ad9a7ec18016e8bf377656df03
+  depends:
+  - cpython 3.14.11.*
+  - python_abi * *_cp314
+  license: Python-2.0
+  run_exports: {}
+  size: 51380
+  timestamp: 1796778520466
 - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
   build_number: 9
   sha256: e7f8e965bbfb98e08feb2365cacdad8bb218fa5b5a0a2752f747287f425f213c
@@ -1520,6 +2325,16 @@ packages:
   run_exports: {}
   size: 74456
   timestamp: 1780468201547
+- conda: https://conda.anaconda.org/conda-forge/noarch/snowballstemmer-3.2.1-pyhd8ed1ab_0.conda
+  sha256: b1f9efce49ee6d29ab78ada2f7eea8ffb27cd08fa447acf85cedf1f44e4b9b35
+  md5: 0eae60803e1f169d5534f85235ef456a
+  depends:
+  - python >=3.11
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 82768
+  timestamp: 1796376647568
 - conda: https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.3-pyhd8ed1ab_0.conda
   sha256: 5f532119cfc299963d5e650d9430c778360f99a51849a2d1b9f49343830ccb87
   md5: c119c09ba94ba1b0deeb7f764cee7dde
@@ -1530,6 +2345,16 @@ packages:
   run_exports: {}
   size: 58659
   timestamp: 1795196418043
+- conda: https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.6-pyhd8ed1ab_0.conda
+  sha256: e8bf646044a98d42e4c740544ee1095b888940ede90feb260a571bf1ece403cd
+  md5: 52a27cacdf5f72a17712e74cc838321b
+  depends:
+  - python >=3.11
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 63408
+  timestamp: 1797714984581
 - conda: https://conda.anaconda.org/conda-forge/noarch/sphinx-9.2.0-pyhc364b38_0.conda
   sha256: 43c6100fbd2980786c0d3dd3cc76906200597a5d6d83995cc0b8e5afbce00c71
   md5: c1dbc9be69a349a057de3ab17160c887
@@ -1682,6 +2507,19 @@ packages:
   run_exports: {}
   size: 69246
   timestamp: 1792905759377
+- conda: https://conda.anaconda.org/conda-forge/noarch/starlette-1.11.2-pyh5ded981_0.conda
+  sha256: afef505da98f2fd614f7b9a967c6f25a6c89b891735ea2dd67825a61709b3adc
+  md5: 439a86c0600ba6b862af2942cbe674b0
+  depends:
+  - anyio >=4.0.0,<5
+  - python >=3.11
+  - typing_extensions >=4.10.0
+  - python
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 71963
+  timestamp: 1797710717749
 - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.29.2-pyh5ded981_0.conda
   sha256: e749d914be1ffb4c6e8ebfb70df45dd5552129ea46b130ad1061b3168f45a246
   md5: 3a38c971a2e22e54a722c641211161e3
@@ -1697,6 +2535,21 @@ packages:
   run_exports: {}
   size: 187632
   timestamp: 1795035025688
+- conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.29.5-pyh5ded981_0.conda
+  sha256: 757aec4d02541f1dad48b65ba3dba8db2fc58f707eb6665154e9e7417c8ef148
+  md5: e3ddac166dbdd77c2011ffd112992d64
+  depends:
+  - annotated-doc >=0.0.2
+  - colorama
+  - pydantic >=2.5.3
+  - python >=3.11
+  - rich >=13.8.0
+  - shellingham >=1.3.0
+  - python
+  license: MIT AND BSD-3-Clause
+  run_exports: {}
+  size: 190905
+  timestamp: 1797611300928
 - conda: https://conda.anaconda.org/conda-forge/noarch/typing-extensions-4.16.0-h69aa097_0.conda
   sha256: b141933ece3518f6d7b75dfb59451e2f26b405a44c18e2518a83e9a02e09315c
   md5: c680b5747e8c4c8f23dca0bb7042a8fc
@@ -1748,6 +2601,17 @@ packages:
   run_exports: {}
   size: 113282
   timestamp: 1794575230703
+- conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
+  sha256: 1bafaa90ef96a9864efec4c4b6ff88c03f2215c62788f58e8aa7cf3ea8732d54
+  md5: 306e1bc328d8402ae7035cf4c8c2e0c3
+  depends:
+  - python >=3.11
+  - python
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 114813
+  timestamp: 1797321351617
 - conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.54.0-pyh53cf698_0.conda
   sha256: 0953842b0b93e79d7a22f99dc049f3e1e475e21a1679f27c3102ac23c8ea228f
   md5: 0d617e8b13bca8d0f43a59c614f7a8bf
@@ -1763,6 +2627,20 @@ packages:
   run_exports: {}
   size: 63590
   timestamp: 1790356091804
+- conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda
+  sha256: 40f0f1aa0ba8ef1c5956a5f1261c6e2ef95b566ed4532fc3d1d53556219ab7a3
+  md5: 63b4d93a670c49acc8d56f13d60bfc26
+  depends:
+  - __unix
+  - click >=7.0
+  - h11 >=0.8
+  - python >=3.11
+  - python
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 64832
+  timestamp: 1797425045367
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/astroid-4.3.4-py314hb1e8f34_1.conda
   sha256: d2cfec758a7db4ce2c76cfec83d26dca5c6f9aad857c3e55dda6ef6780aa046c
   md5: 12fffef499bd3b5852ca57c972854aaa
@@ -1773,6 +2651,16 @@ packages:
   run_exports: {}
   size: 610012
   timestamp: 1794873150637
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/astroid-4.4.2-py314hb1e8f34_0.conda
+  sha256: 5e5becc59358b60704503a77b8f1204c5112caecf66e6105470429d89767a6b3
+  md5: db54c1242a68baade8c46b11da252d66
+  depends:
+  - python
+  - python_abi 3.14.* *_cp314
+  license: LGPL-2.1-or-later
+  run_exports: {}
+  size: 644436
+  timestamp: 1797737302755
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
   sha256: 8ec22f0ba25cbfc2e64d70cf29459eccd7ffdf6436f6a6ff15bbfef799f7d4f6
   md5: b50612e7d190b8061ab4e7dc119cf4d5
@@ -1817,6 +2705,26 @@ packages:
   run_exports: {}
   size: 21066845
   timestamp: 1795144581219
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/cmake-4.5.2-hc2e00b1_0.conda
+  sha256: 1b9183abe575db6c5e0e482345f20dc72e50571e94591ba36fceee3f57ada043
+  md5: 94e998478293519297d4f321daed0eb2
+  depends:
+  - __osx >=11.0
+  - libcxx >=22
+  - bzip2 >=1.0.8,<2.0a0
+  - rhash >=1.4.6,<2.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  - ncurses >=6.6,<7.0a0
+  - liblzma >=5.8.5,<6.0a0
+  - libuv >=1.52.1,<2.0a0
+  - libcurl >=8.24.0,<9.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 20977837
+  timestamp: 1797628841834
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/esbuild-0.28.1-hf76c51c_0.conda
   sha256: 340c65b3acdbe58b815b363304f93a25dd5cfd96bc0479b24f3d656b71522853
   md5: 7023b247571c6428ac7752c87193d68d
@@ -1833,6 +2741,16 @@ packages:
   run_exports: {}
   size: 12354621
   timestamp: 1794995719942
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/gh-2.108.0-h2ef8fd1_0.conda
+  sha256: 30822fb8a1d4bdbf1f3409a2b9494a5b3bb548dbabc20a6cc6a9b64fa5511990
+  md5: ca471bedbca8e5cc6a740fcddd7965f8
+  depends:
+  - __osx >=13.0
+  license: Apache-2.0
+  license_family: APACHE
+  run_exports: {}
+  size: 12491244
+  timestamp: 1797464792331
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/greenlet-3.5.6-py314hd38aa5a_1.conda
   sha256: 7281ad2105c08562eeadf7dc8c1194c0713135e86a5488923b5167be1375a5f3
   md5: ac1f518bfa62b49a6760d65f02f77ff9
@@ -1874,6 +2792,21 @@ packages:
     - krb5 >=1.22.2,<1.23.0a0
   size: 1165740
   timestamp: 1786762145768
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/krb5-1.22.5-h1ffefc8_1.conda
+  sha256: 30bdd0b52878db0ce6f5c743f4ad985623204bbfd55b07ffca5cf3fdc8a2269e
+  md5: 32c48aa4aefe0aef5e6369d68c5f015f
+  depends:
+  - libcxx >=22
+  - __osx >=11.0
+  - openssl >=3.5.10,<4.0a0
+  - libedit >=3.1.20260512,<3.2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - krb5 >=1.22.5,<1.23.0a0
+  size: 1320654
+  timestamp: 1797808249237
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libabseil-20260817.0-cxx17_h08226d7_2.conda
   sha256: 38aa78938c0d4e19a6fdab2b808b9a5ccc4f22902e93a4cf5d8b516fd21bdb17
   md5: 3099ca3278f83bc2de6a4e5b2f15b231
@@ -1948,6 +2881,25 @@ packages:
     - libcurl >=8.23.0,<9.0a0
   size: 425637
   timestamp: 1792014025908
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcurl-8.24.0-h48bb406_0.conda
+  sha256: 43981e866774466bf49ce45be9c37d01786b0e8bdaf42395c962268d3d1a6a7b
+  md5: e05ebb6abc87efc3f768a195f57477c5
+  depends:
+  - __osx >=11.0
+  - krb5 >=1.22.3,<1.23.0a0
+  - libnghttp2 >=1.71.0,<2.0a0
+  - libpsl >=0.23.1,<0.24.0a0
+  - libssh2 >=1.11.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  license: curl
+  license_family: MIT
+  run_exports:
+    weak:
+    - libcurl >=8.24.0,<9.0a0
+  size: 435882
+  timestamp: 1796814051745
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.6-hc645fd0_0.conda
   sha256: 822b2a88313977594230b7be745324e4c50293a35cf9244bb19ecc9c2c385288
   md5: fcd64d8eae3a3e5a5883da0f7602832e
@@ -1958,6 +2910,16 @@ packages:
   run_exports: {}
   size: 566632
   timestamp: 1794983965400
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.7-hc645fd0_0.conda
+  sha256: 16f8f5fff8f2c67b46309dff79388bcb0967790dca51204cf4e862bad80e0964
+  md5: 029d26f5a8cf8145023fd2cdb4336726
+  depends:
+  - __osx >=11.0
+  license: Apache-2.0 WITH LLVM-exception
+  license_family: Apache
+  run_exports: {}
+  size: 567415
+  timestamp: 1796191050425
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libedit-3.1.20260512-pl5321h26f1114_0.conda
   sha256: 5692a969e49b200c7874d1e869d281753361980b2ecfe9191b571d7e550f8b92
   md5: ef2ab2462744ec6ba3a54c34dcc6a06e
@@ -2021,6 +2983,19 @@ packages:
     - liblzma >=5.8.3,<6.0a0
   size: 91720
   timestamp: 1786348695846
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/liblzma-5.8.5-hd9a3630_0.conda
+  sha256: f56c8d1f6e7ec1bc37642a5c9d00f161320130f0f496d9a552d8b4d3a548d601
+  md5: 8c0ec74b1204ba098ca729b0aa8e7130
+  depends:
+  - __osx >=11.0
+  constrains:
+  - xz 5.8.5.*
+  license: 0BSD
+  run_exports:
+    weak:
+    - liblzma >=5.8.5,<6.0a0
+  size: 93368
+  timestamp: 1796411097976
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libmpdec-4.0.0-h84a0fba_2.conda
   sha256: 04cc136c5a956a73aa14e0a160b5822b0b29714e67b299fa1b1fd16dbcba5366
   md5: ff33a4dbd93abc8a798cc4e0e7c8136d
@@ -2049,6 +3024,24 @@ packages:
     - libnghttp2 >=1.71.0,<2.0a0
   size: 671516
   timestamp: 1793628217888
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libnghttp2-1.72.0-hf8569fa_0.conda
+  sha256: a504ec62612a24b7120f69406b62586950a567d6fafd920f60c199d0de39b179
+  md5: 17f17b9436f3d5234c6fc4e7c5d84995
+  depends:
+  - libev >=4.33,<5.0a0
+  - __osx >=11.0
+  - libcxx >=22
+  - c-ares >=1.34.9,<2.0a0
+  - libev >=4.33,<4.34.0a0
+  - openssl >=3.5.10,<4.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - libnghttp2 >=1.72.0,<2.0a0
+  size: 668584
+  timestamp: 1797927574750
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpsl-0.23.1-h08d577c_2.conda
   sha256: abbf2067e931cebbedf5440f188f127a71a709d8f01834b23e1c46eff09759cc
   md5: 64a42178811749e5dd8c82a345464e9e
@@ -2063,6 +3056,20 @@ packages:
     - libpsl >=0.23.1,<0.24.0a0
   size: 72589
   timestamp: 1793221983574
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpsl-0.23.3-h697dbc8_0.conda
+  sha256: 3ba3e454d2332bef95029df2370ead30136c77e9ab5a74090a81cb49e81d5f23
+  md5: 79ae974130b8d1de8d3a1bab3bb67cae
+  depends:
+  - libcxx >=22
+  - __osx >=11.0
+  - icu >=79.1,<80.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - libpsl >=0.23.3,<0.24.0a0
+  size: 73189
+  timestamp: 1797974629559
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpython-3.14.10-h281bc5c_100_cp314.conda
   build_number: 100
   sha256: 18eee3469dda55511fdebe67cf4a8e41e8fa0039e160971810c33c3eb6753608
@@ -2075,6 +3082,18 @@ packages:
     - libpython >=3.14,<4.0a0
   size: 1904909
   timestamp: 1793014715421
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libpython-3.14.11-h0af5753_100_cp314.conda
+  build_number: 100
+  sha256: cccae0543bd913b419b9b64256928b2e0f04a4e6e349373f4523ddaca9229790
+  md5: 521cca2d66d796ff3529e49eda9aee42
+  depends:
+  - __osx >=11.0
+  license: Python-2.0
+  run_exports:
+    weak:
+    - libpython >=3.14,<4.0a0
+  size: 1899531
+  timestamp: 1796778357171
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libsqlite-3.54.1-h9f98c0b_1.conda
   sha256: ea89b54e0e59bae927358fe3b70fe8111fa475f3ef077a094187c58c7c504f03
   md5: b57b428215d2935b274ca9e3ed263214
@@ -2088,6 +3107,19 @@ packages:
     - libsqlite >=3.54.1,<4.0a0
   size: 953531
   timestamp: 1793051601710
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libsqlite-3.55.0-he18a9e5_0.conda
+  sha256: 060e8003d4f7ecf22b05e520114f7bcb8492a5faacd6c11a47efe28d0e37a4d4
+  md5: 852f5acf43975c3626cd23ae1af7e093
+  depends:
+  - __osx >=11.0
+  - icu >=79.1,<80.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: blessing
+  run_exports:
+    weak:
+    - libsqlite >=3.55.0,<4.0a0
+  size: 970609
+  timestamp: 1796702163405
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libssh2-1.11.1-hbf2880b_2.conda
   sha256: f84b5eabe4d700ed25de443f771289d88f7f23ad4f3ea8b356a69338b2782ccb
   md5: e8aa15b001213a559ed6f248f04030d2
@@ -2101,6 +3133,19 @@ packages:
     - libssh2 >=1.11.1,<2.0a0
   size: 285854
   timestamp: 1794895375319
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libssh2-1.11.1-hbf2880b_3.conda
+  sha256: 7239d82348996bb1d2f1153e329e33dde392db87cc8755c4d808832b39d81f3f
+  md5: d4eda1e189ca0053c675470b7d6edb6a
+  depends:
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports:
+    weak:
+    - libssh2 >=1.11.1,<2.0a0
+  size: 286245
+  timestamp: 1796413688598
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
   sha256: 4f47de9de1990efd998edbbd6793f89c8f02ffde987ae8120b1c006acefd2a04
   md5: de09bd0f175611e94f21b28f8c708e80
@@ -2127,6 +3172,20 @@ packages:
     - libzlib >=1.3.2,<2.0a0
   size: 47822
   timestamp: 1785277049190
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
+  sha256: 0e4f1c06ab6a229b88e87ae0bb0359303cd6ee0d61e26bdeb93fd63e4c321d6e
+  md5: 87e9d8590f17813936953658ccbaa72d
+  depends:
+  - __osx >=11.0
+  constrains:
+  - zlib 1.3.2 *_4
+  license: Zlib
+  license_family: Other
+  run_exports:
+    weak:
+    - libzlib >=1.3.2,<2.0a0
+  size: 48796
+  timestamp: 1796316255728
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/markupsafe-3.0.4-py314he08ecf6_5.conda
   sha256: 4fcca3ec5a3efa011c49bff21b1c434b0dc2e3c22f67aad112e742418dff1cf6
   md5: bf093e4b00937407087270cd57b0c04f
@@ -2178,6 +3237,32 @@ packages:
     - nodejs >=26.13.1,<27.0a0
   size: 19874117
   timestamp: 1794558585407
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/nodejs-26.15.1-ha9252c2_0.conda
+  sha256: fa105e985efef39ba0db57b30cb89d04c9e0081f0197e3da3f269256474ea0fd
+  md5: 2f0d77895b3938c4ece98e714c85e3f1
+  depends:
+  - libcxx >=22
+  - __osx >=12.0
+  - zstd >=1.6.0,<1.7.0a0
+  - openssl >=3.5.10,<4.0a0
+  - libuv >=1.52.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - libnghttp2 >=1.71.0,<2.0a0
+  - icu >=79.1,<80.0a0
+  - libabseil >=20260817.0,<20260818.0a0
+  - libabseil * cxx17*
+  - libbrotlicommon >=1.2.1,<1.3.0a0
+  - libbrotlienc >=1.2.1,<1.3.0a0
+  - libbrotlidec >=1.2.1,<1.3.0a0
+  - c-ares >=1.34.9,<2.0a0
+  - libsqlite >=3.55.0,<4.0a0
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - nodejs >=26.15.1,<27.0a0
+  size: 19858525
+  timestamp: 1797543999263
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/openssl-3.6.5-h55eecbc_0.conda
   sha256: 44fbc526456571a9fb8fa18157f6f269d4d4bd40eef20183a93b9c9296f94497
   md5: 45d9179cdf6e53d88aec034246f0dad6
@@ -2202,6 +3287,17 @@ packages:
   run_exports: {}
   size: 2962611
   timestamp: 1794636974266
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/playwright-1.66.1-h94f5d84_0.conda
+  sha256: 56479f33e6fbd305a14b850e0c641ad6be2ce9cd57f8da9612364acc32430576
+  md5: eaf6cd6e4f3dadba930c7991e89b3529
+  depends:
+  - nodejs
+  - nodejs >=26.15.1,<27.0a0
+  license: Apache-2.0
+  license_family: APACHE
+  run_exports: {}
+  size: 2995454
+  timestamp: 1797576584371
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/pydantic-core-2.50.5-py314h50bbb68_0.conda
   sha256: 8b231496be0e163a97ecc2a7d3e12039fb767198ebb15f37e9045a836f8e8a9d
   md5: 3f470dccfb627a99621aeda187dc687c
@@ -2247,6 +3343,36 @@ packages:
   size: 12479559
   timestamp: 1793014753331
   python_site_packages_path: lib/python3.14/site-packages
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/python-3.14.11-h44ed58d_100_cp314.conda
+  build_number: 100
+  sha256: d66a4a268fa8169ee966aa43aaf79e1680e2989381f89668a4004d5cf3092a4a
+  md5: ad6e838b7d831462f3e2f8c3f6048b55
+  depends:
+  - __osx >=11.0
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - libffi >=3.7.0,<3.8.0a0
+  - liblzma >=5.8.5,<6.0a0
+  - libmpdec >=4.0.0,<5.0a0
+  - libpython 3.14.11 h0af5753_100_cp314
+  - libsqlite >=3.55.0,<4.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - openssl >=3.5.10,<4.0a0
+  - python_abi 3.14.* *_cp314
+  - readline >=8.3,<9.0a0
+  - tk >=8.6.13,<8.7.0a0
+  - tzdata
+  - zstd >=1.6.0,<1.7.0a0
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+    noarch:
+    - python
+  size: 12624667
+  timestamp: 1796778386071
+  python_site_packages_path: lib/python3.14/site-packages
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/pyyaml-6.0.3-py314he08ecf6_4.conda
   sha256: 480385256d8ec70b046a929af4ba91ba74e62229b24979e3ab20f2ab998a64f6
   md5: 3c1158317e06f1dc1c6dc66792089f98
@@ -2261,6 +3387,20 @@ packages:
   run_exports: {}
   size: 205838
   timestamp: 1795255225849
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/pyyaml-6.0.5-py314h0e0a800_0.conda
+  sha256: 95cad1d62dd02d03fbc4477c3097ab95825b99c4b3aa76af8e6c93a0dab8fdc2
+  md5: 9e5fa2cd2cac4adc1ca0e2212a3a4b3b
+  depends:
+  - python
+  - yaml
+  - __osx >=11.0
+  - yaml >=0.2.7,<0.3.0a0
+  - python_abi 3.14.* *_cp314
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 209162
+  timestamp: 1797340475096
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-h8b90a29_1.conda
   sha256: d6782b430e6dce4fe8c7ac118cd988d5a193eb4a7f60741edfaede58016b6110
   md5: 9347fd56a002e6b58946831d48fe62f6
@@ -2274,6 +3414,20 @@ packages:
     - readline >=8.3,<9.0a0
   size: 314395
   timestamp: 1787033878899
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
+  sha256: a27eb4b71e187e72b493fb9cae4276566bbaf5a3c243a01bf51019294c010e88
+  md5: 1f02f73042b64671d7181e32912c283d
+  depends:
+  - ncurses
+  - __osx >=11.0
+  - ncurses >=6.6,<7.0a0
+  license: GPL-3.0-only
+  license_family: GPL
+  run_exports:
+    weak:
+    - readline >=8.3,<9.0a0
+  size: 344074
+  timestamp: 1796991326119
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/rhash-1.4.6-h84a0fba_2.conda
   sha256: b4da3ab88c407b4133d39512b3b615d6fb020c89d39f54491862e6731528ab95
   md5: 5cec61f5b18ca8c5bbb1ad2dc5923a8e
@@ -2328,6 +3482,18 @@ packages:
   run_exports: {}
   size: 444780
   timestamp: 1793534396014
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/websockets-17.4-py314hb910c9e_2.conda
+  sha256: cb3a78f0685eaa45925e3bf463480a9f8fe63b807596605927bcbaf609a7e983
+  md5: 292da097a269b1cae9eee2d1dd4e0874
+  depends:
+  - python
+  - __osx >=11.0
+  - python_abi 3.14.* *_cp314
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 444782
+  timestamp: 1796087530004
 - conda: https://conda.anaconda.org/conda-forge/osx-arm64/yaml-0.2.7-h4c53d1a_0.conda
   sha256: 2ee03b2caf8daad4f30be021bcdb03a7d54d5697c0e0de1ce0908e61bfdaa660
   md5: 083c3f148b2cfe80387fb138466720fe
@@ -2353,6 +3519,19 @@ packages:
     - zstd >=1.5.7,<1.6.0a0
   size: 433687
   timestamp: 1786599629846
+- conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
+  sha256: b16003e36dbfc224fc06e0e789e70a8d17e97872d5b0f2dae9092d3a5394a875
+  md5: 0e9b9855283934934f2aea29583c27e2
+  depends:
+  - __osx >=11.0
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports:
+    weak:
+    - zstd >=1.6.0,<1.7.0a0
+  size: 388749
+  timestamp: 1795494333013
 - conda: https://repo.prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
   sha256: 8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1
   md5: 05f63e1cbcb57e737619f989a2b8c8b3
@@ -2386,6 +3565,17 @@ packages:
   run_exports: {}
   size: 1078295
   timestamp: 1793659415423
+- conda: https://repo.prefix.dev/conda-forge/noarch/pip-26.3.1-pyh145f28c_0.conda
+  sha256: 6af74714374c2e31cbcf04343fd131e8dcef517a3c0a68fb3592020633234b8b
+  md5: 9c9f3658b68d961ae0e22b36dec97103
+  depends:
+  - ca-certificates >=2026.10.19
+  - python >=3.13.0a0
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 1132396
+  timestamp: 1796913577124
 - conda: https://repo.prefix.dev/conda-forge/noarch/python_abi-3.14-9_cp314.conda
   build_number: 9
   sha256: e7f8e965bbfb98e08feb2365cacdad8bb218fa5b5a0a2752f747287f425f213c
@@ -2803,3 +3993,524 @@ packages:
     - emscripten-abi >=6,<7.0a0
   size: 669018502
   timestamp: 1795120958962
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libarchive-static-3.8.12-h076cf2f_0.conda
+  sha256: 5e9120a0aa658758745ea183d84d3bda86d27225623fa181f3a5a0a5feea6c29
+  md5: b1bef3be6fdbbab52f19c7beb8711662
+  attestations_sha256: b75a24edb26dc0bc054f4c7230ce5a8e9ea5e49523f8748fc6a95c36294d5f8f
+  depends:
+  - libbzip2-static >=1.0,<1.1.0a0
+  - zlib-static >=1.3,<1.4.0a0
+  - zstd-static >=1.6,<1.7.0a0
+  - libxml2-static >=2.15,<2.16.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-2-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 1077782
+  timestamp: 1798038706654
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libbzip2-static-1.0.8-h63b50eb_0.conda
+  sha256: 9cd77c4623a8b5a57efe47a4f25a14002fdb66ce5457b03226e7d34203092d5c
+  md5: 5ebbc92db842708b25e2f0699d3f66cb
+  attestations_sha256: 7fcdf3e1373fe7f7b05588145247ce8a48813442921aef8488f29d56c623abd0
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: bzip2-1.0.6
+  license_family: BSD
+  run_exports: {}
+  size: 37444
+  timestamp: 1797496947617
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libexpat-dev-2.6.4-h42e5beb_0.conda
+  sha256: 20c5345dbb1bf2687d0f090d6a7eb82f595135fd20dfc842651b19fab8bb8fc8
+  md5: d07b1a54c411b28b20f48885f028ca08
+  attestations_sha256: 9a6f68ebbbf8bb44615cdb56c4cce8868f4bdda194d49edf3e0c0571ffb3d1a8
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 54514
+  timestamp: 1797496971384
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libexpat-static-2.6.4-h01aa1e4_0.conda
+  sha256: f31f45137148203e9d21a06f2847dac00f830547497f2c925bfd5e64b40e3d4b
+  md5: a777ccb3484bbed1475eabaab92a4b58
+  attestations_sha256: c3163fefa168c84b42a415fbb01952fbe08e0030dcbcc4e34fc24055fa082e0d
+  depends:
+  - libexpat-dev ==2.6.4 h42e5beb_0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 67749
+  timestamp: 1797496971384
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libffi-static-3.8.0-h42e5beb_2.conda
+  sha256: e45d774599a8e3342b51213d68f78a4e25b9d019764d9aad39e4160d7a0a32ce
+  md5: baaf96d6b50e1f898999ff9388176e90
+  attestations_sha256: c0bd1dada7d837c956e612595446dc4aa21284189084f72c969174d0e97caee4
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  run_exports: {}
+  size: 27977
+  timestamp: 1798027349268
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libpython-static-3.14.3-h_3dee405_14_cp314.conda
+  build_number: 14
+  sha256: a38d901e359faf1ffcfc5f9706fc9200ac88f12ebbfaee714debe54aea792cad
+  md5: 56d3098019a8b504e01eb0429e3302d9
+  attestations_sha256: a610790a1d435e6e0fb1fcb78213567c936d2ebe22466c13075666bf00569756
+  depends:
+  - python_abi 3.14.* *_cp314
+  - libffi-static >=3.8,<3.9.0a0
+  - zstd-static >=1.6,<1.7.0a0
+  - libbzip2-static >=1.0,<1.1.0a0
+  - libzlib-static >=1.3,<1.4.0a0
+  - mpdecimal-static >=4.0,<4.1.0a0
+  - libexpat-static >=2.6,<2.7.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+  size: 8214087
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libsqlite-static-3.47.2-h63b50eb_5.conda
+  sha256: 551903a4a9706de0e197d01b00b0e56dcae296a0ad7c2ceeb75884d229374b74
+  md5: 2cdf09193df0c4cf48b178ec299a7afd
+  attestations_sha256: 3e09589afb3a272040b445028e03e0afd41900d4a5623da4d9db4bd0b257f46c
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Unlicense
+  run_exports: {}
+  size: 697432
+  timestamp: 1797498610600
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libxml2-dev-2.15.4-h5b7e2bd_1.conda
+  sha256: 07b28d561d934584b208029ef8b576f49ca6dc829dbb494ec75f566c8110849b
+  md5: acf7202eebe653ccb0913de3c916afb5
+  attestations_sha256: 42756b0ea634d8363771d3b0fe1ee17155cf773d25fbe03f0184b19d0ed2f939
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 88779
+  timestamp: 1797532546456
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libxml2-static-2.15.4-h06da8bd_1.conda
+  sha256: 588534fcb1ba370d2bff94556534e1b2ad839c944673eae7b36ab1dcbc07e857
+  md5: b432f82d895d37720c27826021d335df
+  attestations_sha256: 1a9550d26a78679c3fcae273142d512f87550ec6b04efbed9b35c4e0e87ed032
+  depends:
+  - libxml2-dev ==2.15.4 h5b7e2bd_1
+  - libzlib-static >=1.3,<1.4.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 569820
+  timestamp: 1797532546456
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/libzlib-static-1.3.2-h63b50eb_1.conda
+  sha256: b7bffbe5a820f873eb4c8beb27341d3e94342b805f311940edd1cbb67b6a9411
+  md5: a099029e49cc0413b6d601bc1fc363e3
+  attestations_sha256: bfe1ac132dd05751b04889d1cddaf8faebc508216971a4e59f00ba7717fac395
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Zlib
+  license_family: Other
+  run_exports: {}
+  size: 828148
+  timestamp: 1797498660608
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/mpdecimal-static-4.0.1-h63b50eb_0.conda
+  sha256: 15f41bcd7b22c4cb817510d9103f81d07b46e4625396ab9f1c08b1b37c094beb
+  md5: be24b07be32531c2061a8108ea646a22
+  attestations_sha256: 8ca60ce4686522957b2c85471a8b3ac8146a308fbbe602d9847196101b35b198
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-2-Clause
+  run_exports: {}
+  size: 101648
+  timestamp: 1797498062104
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/numpy-2.5.5-py314hdab60bd_0.conda
+  sha256: c55dfd75e3bb952b2151b6185376dacd137d5c56ade4636eec25e590899aa248
+  md5: 3775cd017ee445bc768d6966e7893941
+  depends:
+  - python
+  - emscripten-abi ==7.0.5 pthreads_*
+  - python_abi 3.14.* *_cp314
+  license: BSD-3-Clause
+  run_exports:
+    weak:
+    - numpy >=2.2,<3
+  size: 2540560
+  timestamp: 1797527131675
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-3.14.3-h_3dee405_14_cp314.conda
+  build_number: 14
+  sha256: 5506b01ccd8923c18b9d3e4bb993e3f2d6e08767f7340a078e458c6cb33c2922
+  md5: 697250571a8877e643aa5341d03d6c97
+  attestations_sha256: 99dfe661deaa9d2b5b54225e5da3a904b56ef4b76effb5363ccaf28a83052afc
+  depends:
+  - python_abi 3.14.* *_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+    noarch:
+    - python
+  size: 8250915
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-cjkcodecs-3.14.3-h_28563c6_14_cp314.conda
+  build_number: 14
+  sha256: 3adda6e229a4a78d31aa92c66267181a666ad47fcb5aa3b3fa6f535a941b8197
+  md5: 0da7c7f8cae4f4400c9865fd89d52348
+  attestations_sha256: 0c6e4fca2e3e8a65d7b730224bb5166d44be2e1b1ddc0974e317a97e2b9f83bc
+  depends:
+  - python ==3.14.3 h_3dee405_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 413045
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-lzma-3.14.3-h_28563c6_14_cp314.conda
+  build_number: 14
+  sha256: 57569ce4dcc0e2802e159a515b44d0cba118f999051301c547832a062fe34e74
+  md5: 05421334dafb7ec79455f4f3f2b79f06
+  attestations_sha256: 2c131a4be6dfa383385987b62e1d38db579d004cabfe853b5ddabc4f11cf31fb
+  depends:
+  - python ==3.14.3 h_3dee405_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 123330
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-sqlite3-3.14.3-h_28563c6_14_cp314.conda
+  build_number: 14
+  sha256: 2fb5ec9e38c46697bfefdbc6d69570b32df31958fd1cb0e913dba7ace5412454
+  md5: 19903a2463d76a61d7ffd335754bd07b
+  attestations_sha256: 4bc8d463a8ec6f828fe292e53ed478441dd03dcc87858bebe887e4e7ce5a5738
+  depends:
+  - python ==3.14.3 h_3dee405_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 460331
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-ssl-3.14.3-h_28563c6_14_cp314.conda
+  build_number: 14
+  sha256: a2d36bc8d5d41a4cdf0191b2c357546476d8e0a3389bb4c507540c59a207f741
+  md5: 78b6df79b6636163cc2c28a519a67716
+  attestations_sha256: 19931f10aedfe0765644a4a41f8c5f54cccd1b25dc23d21606f4ae30224c48c3
+  depends:
+  - python ==3.14.3 h_3dee405_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 1093347
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-test-modules-3.14.3-h_28563c6_14_cp314.conda
+  build_number: 14
+  sha256: 9d0f40f11bbdd43239f42986b7c73828f7d3ea4e88406b0e97675fe4a7f233af
+  md5: 4347ab3180b40b5ef59f46b49bce105e
+  attestations_sha256: 9c421ee071541792a8c6bd889278fc29cae272af3fa21cb03c49e86783773c5d
+  depends:
+  - python ==3.14.3 h_3dee405_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 204933
+  timestamp: 1798027525726
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zlib-static-1.3.2-h869c51a_1.conda
+  sha256: 96e2369bf59c3ab590cefd66156f2b765fb58c8fc00238b2cd700fbc031bc3ea
+  md5: 90487d91f317afb8e63fee853647877d
+  attestations_sha256: 7ee6174a4b88fed03fe20b9bc4a395a4454664de55b8dac36b8dfc24d9a14e75
+  depends:
+  - libzlib-static ==1.3.2 h63b50eb_1
+  license: Zlib
+  license_family: Other
+  run_exports: {}
+  size: 5354
+  timestamp: 1797498660608
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zstd-static-1.6.0-h42e5beb_0.conda
+  sha256: dbddf0a30bb99aec2a570b92f04a9034fd675dd91ae6402b746006e4e21b88ba
+  md5: c82e5806aa9349872e871633ac2fdf53
+  attestations_sha256: 97d2954cc2644fbc9373dc8bf027bff1e1cbdb2a477b4f4bba7f32a2ab0e7538
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 498212
+  timestamp: 1797498850964
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libarchive-static-3.8.12-hfe443c0_0.conda
+  sha256: 3a6f0f545486f59d5448bb2fd975a4a0ea9b01b3f0752403e381b8ce53150d0a
+  md5: b65ed8cb915dcc64c808cc0ab3c1be57
+  attestations_sha256: ee9c964e98d3175a7d2fc3579f9c528666589e7cfd47e9cdb1e5d38603220b80
+  depends:
+  - libbzip2-static >=1.0,<1.1.0a0
+  - zlib-static >=1.3,<1.4.0a0
+  - zstd-static >=1.6,<1.7.0a0
+  - libxml2-static >=2.15,<2.16.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-2-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 1099907
+  timestamp: 1798038985279
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libbzip2-static-1.0.8-h3cb78bd_0.conda
+  sha256: db6bdfb05fdce3c43a179d4de37a34de07fe27a61cd114665c535235f770e62a
+  md5: f2d6991b9872a280d6eb2bd62b4ba74c
+  attestations_sha256: 515c606249d14c2197fcb6787060083fe54b445f7b6862800a4c53098a696400
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: bzip2-1.0.6
+  license_family: BSD
+  run_exports: {}
+  size: 38660
+  timestamp: 1797496962249
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libexpat-dev-2.6.4-h615f60b_0.conda
+  sha256: 2d3031471567ec1e72ccdb1a7d083606fbed5629ffef683d609db2cb48256683
+  md5: e3236856f43fc3867eb34ac61bf31660
+  attestations_sha256: 7cae5104bca2d32b72d103163e871778f39f2e203f8af9b08a67454a77a933e4
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 54527
+  timestamp: 1797497057508
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libexpat-static-2.6.4-hfd1508a_0.conda
+  sha256: 11be4e2c7b2afae9c0193b7700a7fd9b7fda15c2a1591373abf3e466ae7b631c
+  md5: 4bde650ffd8fc21788e7f86c79b4575e
+  attestations_sha256: 34a6ad19d0f5a171d5f382d539f838a4a575aaad388a9c9890944c3b3b7d679c
+  depends:
+  - libexpat-dev ==2.6.4 h615f60b_0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 69048
+  timestamp: 1797497057508
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libffi-static-3.8.0-h615f60b_2.conda
+  sha256: 5c733f047cfafef91da967d6c56a3cb3b398a387af0da0932cf538255867e6cd
+  md5: 1fc44216bcddb72a8d03f9f6f2571278
+  attestations_sha256: 84e3e4efc032831772af63776ff623f25f3ee47c357502aaff2a05ff00d450a8
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  run_exports: {}
+  size: 28067
+  timestamp: 1798027422904
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libpython-static-3.14.3-h_3a8e228_14_cp314.conda
+  build_number: 14
+  sha256: 0f5849d7567d5c22562070864b8ea3ff295041e37883fdaac3796015aebc15a7
+  md5: 6228dff4a50eccefa3d253ded65f7584
+  attestations_sha256: 3d8557394d1ab78482d115795e74fdcadcfc7ddab82dd8e19d47875022a299e8
+  depends:
+  - python_abi 3.14.* *_cp314
+  - libffi-static >=3.8,<3.9.0a0
+  - zstd-static >=1.6,<1.7.0a0
+  - libbzip2-static >=1.0,<1.1.0a0
+  - libzlib-static >=1.3,<1.4.0a0
+  - mpdecimal-static >=4.0,<4.1.0a0
+  - libexpat-static >=2.6,<2.7.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+  size: 8197898
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libsqlite-static-3.47.2-h3cb78bd_5.conda
+  sha256: 976d6541c9d38beaddfedd9d0015d71f8a4d21be4a8ade23a7c96b4dadf52103
+  md5: 36ae1dd2d64cfad63e0de601ef235567
+  attestations_sha256: 3e1d1145d27e261b5892bd9907900065ef08ff8b6f59c39279cffbd222c8a500
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Unlicense
+  run_exports: {}
+  size: 714529
+  timestamp: 1797498635600
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libxml2-dev-2.15.4-he59052c_1.conda
+  sha256: 1bc483e7257c46cd06c351e7a2a47eec00d5b223c324e5d6ffd82c7a04d0ccda
+  md5: 7e2f7d3393b0a5016cfab37e3f7e4fad
+  attestations_sha256: 41ecf5ec76b8ef656d92abe58bf27a70d6418fc9b0e0f53b8006c1f4670515e6
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 88778
+  timestamp: 1797532635354
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libxml2-static-2.15.4-h62281cb_1.conda
+  sha256: cf8feaa0db60ab9b2e73b6c0f1f85519089752761cf6cb1d280d2167ce0b2c76
+  md5: a97058cb8f56c82c9b53bb1369e05a98
+  attestations_sha256: a67f24c1aafdfccc3497036732159effd1ffbaed773d72d97241e5ae32d1edf2
+  depends:
+  - libxml2-dev ==2.15.4 he59052c_1
+  - libzlib-static >=1.3,<1.4.0a0
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 588168
+  timestamp: 1797533622261
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/libzlib-static-1.3.2-h3cb78bd_1.conda
+  sha256: ad4fba03e54913cce11cd762bbfaf962ce0abd8949e19e155268c8750fe56921
+  md5: 6a08aa1f141b21a7a6eeb18df86f5108
+  attestations_sha256: 8be0fb0db0f8c93528b589330b5ad6300c4ead88ef555951570ec97533f001e2
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Zlib
+  license_family: Other
+  run_exports: {}
+  size: 830609
+  timestamp: 1797498744115
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/mpdecimal-static-4.0.1-h3cb78bd_0.conda
+  sha256: 69ee9f240bffc7cf9033b4285cc223339d1a1f55efd8cdc522a71c80ba722423
+  md5: f8b152bbc638528ddaa0b2d80b6f2fbe
+  attestations_sha256: 3e128d55b3ebcffc83bdebfd1c56d2a1b355d363b22be78048c1e18dd5f75883
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-2-Clause
+  run_exports: {}
+  size: 106503
+  timestamp: 1797498099709
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/numpy-2.5.5-py314hd4fd0cc_0.conda
+  sha256: 39b4e151cebbfc78372961fd696c8ce820c4334ed2470444ee9443dbcc477490
+  md5: 268d05d791c1224a7c79d5de77dbc5d4
+  attestations_sha256: e21934d75f1ad6ce2ca0b75810cd7be05e34e8ebed6b5650a2eb783de68de182
+  depends:
+  - python
+  - emscripten-abi ==7.0.5 pthreads_*
+  - python_abi 3.14.* *_cp314
+  license: BSD-3-Clause
+  run_exports:
+    weak:
+    - numpy >=2.2,<3
+  size: 2558804
+  timestamp: 1797536538396
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-3.14.3-h_3a8e228_14_cp314.conda
+  build_number: 14
+  sha256: e66ab5c6c01f29d3d7a36a884b7cf343b06f5dce0ac8df111f67cb8082f5405e
+  md5: e4caef1ba0a81c57941de5dc0b0ab32c
+  attestations_sha256: 95508d92a5b9ec5ddb80add1288db8159c4899add26663a4714e023c344cb987
+  depends:
+  - python_abi 3.14.* *_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports:
+    weak:
+    - python_abi 3.14.* *_cp314
+    noarch:
+    - python
+  size: 8251654
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-cjkcodecs-3.14.3-h_254c352_14_cp314.conda
+  build_number: 14
+  sha256: 1ebe190b00e8d84b2b3af5b556d649260a76ab8134c5f2409d0ae877cda78c85
+  md5: 4c42f6dcda530bd04176db7463c6d94e
+  attestations_sha256: 84252b4009ce462e9a28283e28cd8aab254221a8b2ac6e0e284b52e18f15aa3c
+  depends:
+  - python ==3.14.3 h_3a8e228_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 413387
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-lzma-3.14.3-h_254c352_14_cp314.conda
+  build_number: 14
+  sha256: da12d62cf29f512d1d48bf0d6f2879462052a50611414bb4ad293607970902cf
+  md5: 8c083382ae40fffebe0d0f7ca910dafd
+  attestations_sha256: 02570a6286f6e0b1bca84d3a49195c057b09ab73e5212685bd949c3be5a82801
+  depends:
+  - python ==3.14.3 h_3a8e228_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 124351
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-sqlite3-3.14.3-h_254c352_14_cp314.conda
+  build_number: 14
+  sha256: cb0e9d5077323031f46c9272054ccb24c1df7ca72fcb9df928615610c5069f8b
+  md5: db99a59feab8fefe37c796c5125d3f5f
+  attestations_sha256: adf810589f5301501312e4e1f835485804cc471ceb891e54b20acf20716a7d85
+  depends:
+  - python ==3.14.3 h_3a8e228_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 476261
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-ssl-3.14.3-h_254c352_14_cp314.conda
+  build_number: 14
+  sha256: dfea542e6feeeb389bf971914a2faffacbddb98db95d3791ad94e27a1a180960
+  md5: a81c985d9a9b1359dbd20644d547f38f
+  attestations_sha256: 4150292c2dcddd3ed34e7ba1fbed9882fd51c05e2ec9b627759090a1f48857dd
+  depends:
+  - python ==3.14.3 h_3a8e228_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 1125473
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-test-modules-3.14.3-h_254c352_14_cp314.conda
+  build_number: 14
+  sha256: 531f907b62f9f917d36f912c1590fd8a9a0f449c15a97acb708fb8edda8a1190
+  md5: 2046955e4272df54e875e69fe1ec7336
+  attestations_sha256: 7f125fc0986678ede618a1f6473fc9fb125c56887bc0e87ec9a0fee8ddf6ee53
+  depends:
+  - python ==3.14.3 h_3a8e228_14_cp314
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: Python-2.0
+  run_exports: {}
+  size: 206707
+  timestamp: 1798029696260
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zlib-static-1.3.2-h50024e9_1.conda
+  sha256: 36249762ff3b7cae464e1642f27804ae9276f8295573d498085ce010f0583d2e
+  md5: d711af53deeb0610928c6fd6fa9c5aef
+  attestations_sha256: 4cd9a179f64b9f17c357397b30db0664e82f5185084c2999a9088296cd43cee7
+  depends:
+  - libzlib-static ==1.3.2 h3cb78bd_1
+  license: Zlib
+  license_family: Other
+  run_exports: {}
+  size: 5354
+  timestamp: 1797498744115
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zstd-static-1.6.0-h615f60b_0.conda
+  sha256: 4989e16e64293f3a2bcf558d3e0c3f5a6dce361ec08f0ba8496f5714533657b9
+  md5: 24436738ced7b99f693434ec4172d55d
+  attestations_sha256: 5e383ee48a41ae53d617cac6effbf6bd7c7bbeaeb2b6aae673b6e8fcbeb73f9b
+  depends:
+  - emscripten-abi ==7.0.5 pthreads_*
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 515251
+  timestamp: 1797498898911
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_15.conda
+  sha256: 0e6d83331bb0f49152e735f12a28fcfda3892a7ac863693ec78fb96b0aafa665
+  md5: 200607ba424453465366c9d9cb69a554
+  attestations_sha256: bfbbc8bf49fdbebe9f20b36027d8b7e5d4c5ae0af2ab7058dd8893849bd5e0df
+  depends:
+  - python >=3.13
+  - nodejs >=22
+  license: MIT
+  run_exports: {}
+  size: 352271020
+  timestamp: 1798054504149
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+  sha256: 71150518d3d49200de020c95b1834b325a3ba7bfba54f5366c8ebc24251ccce3
+  md5: 8b19d75d1222545c8d093e8ce72bb960
+  attestations_sha256: dc9421b261ae907922012e7167cde72f10e2a5660b7c1005d95444b9b46c1ce2
+  track_features:
+  - emscripten-abi-p-0
+  license: MIT
+  run_exports: {}
+  size: 23936
+  timestamp: 1798054504149
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_15.conda
+  sha256: 896300e3e7f00a3f1137c064e16ebc7416e755f635c315572c881c74efe93247
+  md5: 611816924670815811aa033fa880d34e
+  attestations_sha256: c88402b342341879b7ba2990fff777ec154993b4b8b9c1bb8ed6f84d4526a01b
+  depends:
+  - python >=3.13
+  - nodejs >=22
+  license: MIT
+  run_exports: {}
+  size: 648649787
+  timestamp: 1798054891956

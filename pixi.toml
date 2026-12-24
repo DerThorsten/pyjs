@@ -15,11 +15,21 @@
 #   pixi run example-npm-page                   # examples/npm-page: a plain page with the package
 #   pixi task list                              # all tasks
 #
+# The build with threads (Python threads = web workers, emscripten pthreads):
+# the same tasks in the environment `threads`:
+#
+#   pixi run -e threads build wasm32
+#   pixi run -e threads test wasm32             # test <arch> [browsers] [modes] [jspi|no-jspi]
+#
 # Environments (in .pixi/envs/): `default` = the native tools (emscripten,
 # cmake, node, playwright, sphinx); `host-<arch>` = what pyjs is built against;
 # `npm-env-<arch>` = the python shipped in the npm package. The emscripten
 # environments cannot run here: the task `envs` installs them with
 # `pixi install --platform`. Build output: build_root/ (not in git).
+# `threads` = the native tools of the build with threads (another emscripten),
+# with `host-<arch>-threads` / `npm-env-<arch>-threads`; its build output:
+# build_root-threads/. The tasks tell the two apart by the environment
+# variables the environment sets (`PYJS_VARIANT`, ...: see [feature.threads]).
 [workspace]
 name = "pyjs"
 # emscripten-forge 6x (emscripten 6.0.8), first: its emscripten builds win.
@@ -35,14 +45,47 @@ requires-pixi = ">=0.84"
 # the native tools, one environment for wasm32 and wasm64
 [feature.dev]
 platforms = ["osx-arm64", "linux-64"]
-channels = ["conda-forge", "https://repo.prefix.dev/emscripten-forge/6x"]
+channels = ["conda-forge"]
+
+# emscripten itself (-m64 for wasm64 is added by the tasks: that is all the
+# emscripten_emscripten-wasm64 package would add), and what the tasks need to
+# know about the build
+[feature.emscripten]
+channels = ["https://repo.prefix.dev/emscripten-forge/6x"]
+
+[feature.emscripten.dependencies]
+emscripten-core = "==6.0.8"
+
+[feature.emscripten.activation.env]
+# the channel the npm package installs extra packages from
+PYJS_CHANNEL = "https://repo.prefix.dev/emscripten-forge/6x"
+
+# The build with threads: emscripten 7 of the emscripten-forge channel
+# 7x-experimental (its thread start can suspend with JSPI, see
+# src/js/thread.ts) and the packages built with pthreads from there.
+[feature.threads]
+# (priorities: native tools from conda-forge, then this channel, both before
+# the channels of the workspace, which every environment has)
+channels = [
+  { channel = "conda-forge", priority = 2 },
+  { channel = "https://repo.prefix.dev/emscripten-forge/7x-experimental", priority = 1 },
+]
+
+[feature.threads.dependencies]
+emscripten-core = "==7.0.5"
+
+[feature.threads.activation.env]
+PYJS_CHANNEL = "https://repo.prefix.dev/emscripten-forge/7x-experimental"
+# suffix of the environments (host-<arch>-threads) and of build_root
+PYJS_VARIANT = "-threads"
+# cmake: -DPYJS_THREADS
+PYJS_THREADS = "ON"
+# pyjs_test_driver: serve the pages cross-origin isolated (shared memory)
+PYJS_TEST_CROSS_ORIGIN_ISOLATED = "1"
 
 [feature.dev.dependencies]
 python = "3.14.*"
 cmake = "*"
-# emscripten itself; -m64 for wasm64 is added by the tasks (that is all the
-# emscripten_emscripten-wasm64 package would add)
-emscripten-core = "==6.0.8"
 # packs conda envs for the browser (npm package)
 empack = ">=6.0.0"
 # npm package, bundler test pages
@@ -74,7 +117,6 @@ python = "3.14.*"
 libpython-static = "*"
 # headers + sources, compiled into libpyjs
 nanobind = "*"
-emscripten-abi = "==6.0.8"
 numpy = "*"
 zlib-static = "*"
 libsqlite-static = "*"
@@ -91,9 +133,28 @@ python = "3.14.*"
 # with the split python recipe (python-core + python-ssl, ...) also
 # `python-test-modules = "3.14.*"`: the test pages ask for it (option
 # `stdlib`, shipped as optional; not a package of the unsplit python)
-emscripten-abi = "==6.0.8"
 pip = "*"
 ca-certificates = "*"
+
+# the python of 7x-experimental is split: the optional parts of the stdlib
+# are packages of their own (shipped as optional, see build_utils/npm_env_meta.py)
+[feature.npm-env-threads.dependencies]
+python-ssl = "3.14.*"
+python-sqlite3 = "3.14.*"
+python-lzma = "3.14.*"
+python-cjkcodecs = "3.14.*"
+python-test-modules = "3.14.*"
+
+# which emscripten the packages of an emscripten environment are built with
+[feature.abi.dependencies]
+emscripten-abi = "==6.0.8"
+
+# (priority: before the channels of the workspace, which every environment has)
+[feature.abi-threads]
+channels = [{ channel = "https://repo.prefix.dev/emscripten-forge/7x-experimental", priority = 1 }]
+
+[feature.abi-threads.dependencies]
+emscripten-abi = { version = "==7.0.5", build = "pthreads_*" }
 
 [feature.wasm32]
 platforms = ["emscripten-wasm32"]
@@ -102,15 +163,25 @@ platforms = ["emscripten-wasm32"]
 platforms = ["emscripten-wasm64"]
 
 [environments]
-default = ["dev"]
-host-wasm32 = { features = ["host", "wasm32"], no-default-feature = true }
-host-wasm64 = { features = ["host", "wasm64"], no-default-feature = true }
-npm-env-wasm32 = { features = ["npm-env", "wasm32"], no-default-feature = true }
-npm-env-wasm64 = { features = ["npm-env", "wasm64"], no-default-feature = true }
+default = ["dev", "emscripten"]
+host-wasm32 = { features = ["host", "abi", "wasm32"], no-default-feature = true }
+host-wasm64 = { features = ["host", "abi", "wasm64"], no-default-feature = true }
+npm-env-wasm32 = { features = ["npm-env", "abi", "wasm32"], no-default-feature = true }
+npm-env-wasm64 = { features = ["npm-env", "abi", "wasm64"], no-default-feature = true }
+# the build with threads
+threads = ["dev", "threads"]
+host-wasm32-threads = { features = ["host", "abi-threads", "wasm32"], no-default-feature = true }
+host-wasm64-threads = { features = ["host", "abi-threads", "wasm64"], no-default-feature = true }
+npm-env-wasm32-threads = { features = ["npm-env", "npm-env-threads", "abi-threads", "wasm32"], no-default-feature = true }
+npm-env-wasm64-threads = { features = ["npm-env", "npm-env-threads", "abi-threads", "wasm64"], no-default-feature = true }
 
 ########################################
 # tasks (all in the default environment). `archs`: one or both architectures
 # ("wasm32 wasm64"), the steps loop over them.
+# $PYJS_VARIANT is empty in the default environment and "-threads" in the
+# environment `threads` (`pixi run -e threads <task>`): the build, package
+# and test tasks then use host-<arch>-threads and build_root-threads/. The
+# docs, the pyodide benchmarks and examples/embed are for the default build.
 ########################################
 [tasks.envs]
 description = "Install the emscripten environments (host + npm python) of the archs"
@@ -118,8 +189,8 @@ args = [{ arg = "archs", default = "wasm32 wasm64" }]
 cmd = '''
 set -e
 {% for arch in archs | split %}
-pixi install -e host-{{ arch }} --platform emscripten-{{ arch }}
-pixi install -e npm-env-{{ arch }} --platform emscripten-{{ arch }}
+pixi install -e host-{{ arch }}$PYJS_VARIANT --platform emscripten-{{ arch }}
+pixi install -e npm-env-{{ arch }}$PYJS_VARIANT --platform emscripten-{{ arch }}
 {% endfor %}
 '''
 
@@ -134,12 +205,12 @@ depends-on = [{ task = "envs", args = ["{{ archs }}"] }]
 cmd = '''
 set -e
 {% for arch in archs | split %}
-EMCC_CFLAGS="$EMCC_CFLAGS{% if arch == 'wasm64' %} -m64{% endif %}" emcmake cmake -S . -B build_root/build_{{ arch }} \
-    -DCMAKE_BUILD_TYPE=Release -DPYJS_TEST_WEBGPU_WAIT=$PYJS_TEST_WEBGPU_WAIT \
-    -DCMAKE_PREFIX_PATH=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }} \
-    -DCMAKE_FIND_ROOT_PATH=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }} \
+EMCC_CFLAGS="$EMCC_CFLAGS{% if arch == 'wasm64' %} -m64{% endif %}" emcmake cmake -S . -B build_root$PYJS_VARIANT/build_{{ arch }} \
+    -DCMAKE_BUILD_TYPE=Release -DPYJS_TEST_WEBGPU_WAIT=$PYJS_TEST_WEBGPU_WAIT -DPYJS_THREADS=$PYJS_THREADS \
+    -DCMAKE_PREFIX_PATH=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }}$PYJS_VARIANT \
+    -DCMAKE_FIND_ROOT_PATH=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }}$PYJS_VARIANT \
     -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ON \
-    -DCMAKE_INSTALL_PREFIX=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }} \
+    -DCMAKE_INSTALL_PREFIX=$PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }}$PYJS_VARIANT \
     {% if arch == 'wasm64' %}-DCMAKE_C_FLAGS=-m64 -DCMAKE_CXX_FLAGS=-m64 -DWASM64=TRUE{% else %}-DWASM64=FALSE{% endif %} \
     -DPY_VERSION=$PY_VER
 {% endfor %}
@@ -152,7 +223,7 @@ depends-on = [{ task = "configure", args = ["{{ archs }}"] }]
 cmd = '''
 set -e
 {% for arch in archs | split %}
-EMCC_CFLAGS="$EMCC_CFLAGS{% if arch == 'wasm64' %} -m64{% endif %}" cmake --build build_root/build_{{ arch }} --parallel
+EMCC_CFLAGS="$EMCC_CFLAGS{% if arch == 'wasm64' %} -m64{% endif %}" cmake --build build_root$PYJS_VARIANT/build_{{ arch }} --parallel
 {% endfor %}
 '''
 
@@ -166,19 +237,19 @@ depends-on = [{ task = "build", args = ["{{ archs }}"] }]
 cmd = '''
 set -e
 {% for arch in archs | split %}
-rm -rf build_root/npm/stage/{{ arch }}
-mkdir -p build_root/npm/stage/{{ arch }}
-cp build_root/build_{{ arch }}/pyjs_runtime_browser.js build_root/build_{{ arch }}/pyjs_runtime_browser.wasm build_root/npm/stage/{{ arch }}/
-empack pack env --env-prefix $PIXI_PROJECT_ROOT/.pixi/envs/npm-env-{{ arch }} --relocate-prefix / \
-    --outdir build_root/npm/stage/{{ arch }} --config npm/empack_config.yaml --no-use-cache
+rm -rf build_root$PYJS_VARIANT/npm/stage/{{ arch }}
+mkdir -p build_root$PYJS_VARIANT/npm/stage/{{ arch }}
+cp build_root$PYJS_VARIANT/build_{{ arch }}/pyjs_runtime_browser.js build_root$PYJS_VARIANT/build_{{ arch }}/pyjs_runtime_browser.wasm build_root$PYJS_VARIANT/npm/stage/{{ arch }}/
+empack pack env --env-prefix $PIXI_PROJECT_ROOT/.pixi/envs/npm-env-{{ arch }}$PYJS_VARIANT --relocate-prefix / \
+    --outdir build_root$PYJS_VARIANT/npm/stage/{{ arch }} --config npm/empack_config.yaml --no-use-cache
 empack pack dir --host-dir module/pyjs --mount-dir /lib/python$PY_VER/site-packages/pyjs \
-    --outname pyjs_module.tar.gz --outdir build_root/npm/stage/{{ arch }}
-empack pack append --env-meta build_root/npm/stage/{{ arch }}/empack_env_meta.json \
-    --tarfile build_root/npm/stage/{{ arch }}/pyjs_module.tar.gz
-python build_utils/npm_env_meta.py build_root/npm/stage/{{ arch }}/empack_env_meta.json \
-    https://repo.prefix.dev/emscripten-forge/6x conda-forge
-python build_utils/third_party_licenses.py build_root/npm/stage/{{ arch }}/THIRD_PARTY_LICENSES.md \
-    --linked $PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }} --shipped $PIXI_PROJECT_ROOT/.pixi/envs/npm-env-{{ arch }} \
+    --outname pyjs_module.tar.gz --outdir build_root$PYJS_VARIANT/npm/stage/{{ arch }}
+empack pack append --env-meta build_root$PYJS_VARIANT/npm/stage/{{ arch }}/empack_env_meta.json \
+    --tarfile build_root$PYJS_VARIANT/npm/stage/{{ arch }}/pyjs_module.tar.gz
+python build_utils/npm_env_meta.py build_root$PYJS_VARIANT/npm/stage/{{ arch }}/empack_env_meta.json \
+    $PYJS_CHANNEL conda-forge
+python build_utils/third_party_licenses.py build_root$PYJS_VARIANT/npm/stage/{{ arch }}/THIRD_PARTY_LICENSES.md \
+    --linked $PIXI_PROJECT_ROOT/.pixi/envs/host-{{ arch }}$PYJS_VARIANT --shipped $PIXI_PROJECT_ROOT/.pixi/envs/npm-env-{{ arch }}$PYJS_VARIANT \
     --emscripten $CONDA_PREFIX/opt/emsdk/upstream/emscripten
 {% endfor %}
 '''
@@ -197,11 +268,11 @@ args = [{ arg = "archs", default = "wasm32 wasm64" }]
 depends-on = [{ task = "pack", args = ["{{ archs }}"] }, "npm-ci"]
 cmd = '''
 set -e
-node npm/build.mjs --out build_root/npm/package {% for arch in archs | split %}--stage {{ arch }}=build_root/npm/stage/{{ arch }} {% endfor %}
-rm -rf build_root/npm/tgz
-mkdir -p build_root/npm/tgz
-npm pack ./build_root/npm/package --pack-destination build_root/npm/tgz
-echo "npm package: build_root/npm/package (publish: npm publish ./build_root/npm/tgz/*.tgz --access public)"
+node npm/build.mjs --out build_root$PYJS_VARIANT/npm/package {% for arch in archs | split %}--stage {{ arch }}=build_root$PYJS_VARIANT/npm/stage/{{ arch }} {% endfor %}
+rm -rf build_root$PYJS_VARIANT/npm/tgz
+mkdir -p build_root$PYJS_VARIANT/npm/tgz
+npm pack ./build_root$PYJS_VARIANT/npm/package --pack-destination build_root$PYJS_VARIANT/npm/tgz
+echo "npm package: build_root$PYJS_VARIANT/npm/package (publish: npm publish ./build_root$PYJS_VARIANT/npm/tgz/*.tgz --access public)"
 '''
 
 [tasks.npm-js]
@@ -221,9 +292,9 @@ description = "The test page of the npm package (build_root/pages/npm_<arch>)"
 args = [{ arg = "arch", choices = ["wasm32", "wasm64"] }]
 cmd = '''
 set -e
-python -m pyjs_test_driver build-page npm --package build_root/npm/package --arch {{ arch }} \
+python -m pyjs_test_driver build-page npm --package build_root$PYJS_VARIANT/npm/package --arch {{ arch }} \
     --packages numpy pytest urllib3 requests pyodide-http pooch \
-    --out build_root/pages/npm_{{ arch }}
+    --out build_root$PYJS_VARIANT/pages/npm_{{ arch }}
 '''
 
 # Runs the tests on the npm package that is already in build_root/npm/package,
@@ -232,26 +303,28 @@ python -m pyjs_test_driver build-page npm --package build_root/npm/package --arc
 # The npm pages need the network (test packages from prefix.dev): a failed
 # setup is retried, failed tests never are.
 [tasks.run-tests]
-description = "Run the test suite on the built npm package (no build): run-tests <arch> [browsers] [modes] [jspi|no-jspi]"
+description = "Run the test suite on the built npm package (no build): run-tests <arch> [browsers] [modes] [jspi|no-jspi] [filter]"
 args = [
   { arg = "arch", choices = ["wasm32", "wasm64"] },
   { arg = "browsers", default = "chromium" },
   { arg = "modes", default = "main worker" },
   { arg = "jspi", default = "jspi", choices = ["jspi", "no-jspi"] },
+  # only the tests matching this pytest -k expression (e.g. test_threads)
+  { arg = "filter", default = "" },
 ]
 depends-on = [
   { task = "test-page", args = ["{{ arch }}"] },
   { task = "browsers", args = ["{{ browsers }}"] },
 ]
 cmd = '''
-python -m pyjs_test_driver run build_root/pages/npm_{{ arch }} --label "npm {{ arch }}" \
-    --browser {{ browsers }} --mode {{ modes }} --retries 5 {% if jspi == "no-jspi" %}--disable-jspi{% endif %}
+python -m pyjs_test_driver run build_root$PYJS_VARIANT/pages/npm_{{ arch }} --label "npm {{ arch }}$PYJS_VARIANT" \
+    --browser {{ browsers }} --mode {{ modes }} --retries 5 --option "filter={{ filter }}" {% if jspi == "no-jspi" %}--disable-jspi{% endif %}
 '''
 
 [tasks.test-package]
 description = "Build the npm package with the static WebGPU test fixture"
 args = [{ arg = "arch", choices = ["wasm32", "wasm64"] }]
-cmd = "PYJS_TEST_WEBGPU_WAIT=ON pixi run npm-package {{ arch }}"
+cmd = "PYJS_TEST_WEBGPU_WAIT=ON pixi run -e $PIXI_ENVIRONMENT_NAME npm-package {{ arch }}"
 
 [tasks.test]
 description = "Build the npm package of an arch, run the test suite on it: test <arch> [browsers] [modes] [jspi|no-jspi]"
@@ -270,8 +343,8 @@ depends-on = [
 description = "The lock CLI of the npm package: solve a small package against the real channels"
 cmd = '''
 set -e
-node build_root/npm/package/bin/pyjs.mjs lock tabulate -o build_root/npm/lock_test.json
-python build_utils/check_lock.py build_root/npm/lock_test.json
+node build_root$PYJS_VARIANT/npm/package/bin/pyjs.mjs lock tabulate -o build_root$PYJS_VARIANT/npm/lock_test.json
+python build_utils/check_lock.py build_root$PYJS_VARIANT/npm/lock_test.json
 '''
 
 # The bundled app does not depend on the browser: chromium, main thread.
@@ -284,10 +357,10 @@ depends-on = [{ task = "browsers", args = ["chromium"] }]
 cmd = '''
 set -e
 {% for bundler in ["vite", "webpack", "rollup", "esbuild", "parcel"] %}
-python -m pyjs_test_driver build-page {{ bundler }} --tgz build_root/npm/tgz \
+python -m pyjs_test_driver build-page {{ bundler }} --tgz build_root$PYJS_VARIANT/npm/tgz \
     --packages numpy pytest urllib3 requests pyodide-http pooch \
-    --work-dir build_root/pages/bundler_projects --out build_root/pages/{{ bundler }}
-python -m pyjs_test_driver run build_root/pages/{{ bundler }} --browser chromium --mode main --retries 5
+    --work-dir build_root$PYJS_VARIANT/pages/bundler_projects --out build_root$PYJS_VARIANT/pages/{{ bundler }}
+python -m pyjs_test_driver run build_root$PYJS_VARIANT/pages/{{ bundler }} --browser chromium --mode main --retries 5
 {% endfor %}
 '''
 
@@ -310,7 +383,7 @@ description = "examples/npm-page: a plain page with the packed npm package, chec
 depends-on = [{ task = "browsers", args = ["chromium"] }]
 cmd = '''
 set -e
-npm install --no-save --no-audit --no-fund --prefix examples/npm-page build_root/npm/tgz/*.tgz
+npm install --no-save --no-audit --no-fund --prefix examples/npm-page build_root$PYJS_VARIANT/npm/tgz/*.tgz
 python examples/npm-page/check.py
 '''
 
@@ -339,9 +412,9 @@ depends-on = [
   { task = "browsers", args = ["{{ browsers }}"] },
 ]
 cmd = '''
-python -m pyjs_test_driver run build_root/pages/npm_{{ arch }} --label "bench {{ arch }}" --entry benchmarks \
+python -m pyjs_test_driver run build_root$PYJS_VARIANT/pages/npm_{{ arch }} --label "bench {{ arch }}" --entry benchmarks \
     --browser {{ browsers }} --mode {{ modes }} --retries 5 --option "filter={{ filter }}" \
-    --result-json build_root/benchmarks/{{ arch }}/$(date +%Y%m%d-%H%M%S)_{browser}_{mode}.json \
+    --result-json build_root$PYJS_VARIANT/benchmarks/{{ arch }}/$(date +%Y%m%d-%H%M%S)_{browser}_{mode}.json \
     --meta wasm_type={{ arch }} --meta git_rev=$(git rev-parse --short HEAD) --meta timestamp=$(date +%Y%m%d-%H%M%S)
 '''
 
@@ -402,5 +475,5 @@ env = { PYJS_DOCS_EXTRA_DIR = "$PIXI_PROJECT_ROOT/build_root/docs_extra" }
 cmd = "sphinx-autobuild -E docs build_root/docs_live --watch module --watch stubs --watch benchmarks --port {{ port }}"
 
 [tasks.clean]
-description = "Delete build_root/ (the environments in .pixi/ stay)"
-cmd = "rm -rf build_root"
+description = "Delete build_root/ and build_root-threads/ (the environments in .pixi/ stay)"
+cmd = "rm -rf build_root build_root-threads"

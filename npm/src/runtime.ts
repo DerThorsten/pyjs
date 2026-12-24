@@ -160,6 +160,9 @@ async function createRuntimeModule(assetsUrl: string, options: IInitializeOption
   const { default: createModule } = await loadRuntime(new URL("pyjs_runtime_browser.mjs", assetsUrl).href);
   const moduleArg: Record<string, unknown> = {
     locateFile: (path: string) => new URL(path, assetsUrl).href,
+    // a runtime with threads: the script the web worker of each thread loads
+    // (a classic script, next to the module; unused without threads)
+    mainScriptUrlOrBlob: new URL("pyjs_runtime_browser.js", assetsUrl).href,
     ...(options.print ? { print: options.print } : {}),
     ...(options.printErr ? { printErr: options.printErr } : {}),
     ...(options.moduleOptions ?? {}),
@@ -476,7 +479,9 @@ export async function initialize(arch: Arch, options: IInitializeOptions = {}): 
     arch,
     envMeta,
     pythonVersion,
-    channels: options.channels ?? DEFAULT_CHANNELS,
+    // (the channels the packed environment was made from: a package built
+    // with another emscripten-forge channel solves against that one)
+    channels: options.channels ?? envMeta.channels ?? DEFAULT_CHANNELS,
     logger,
     cacheName,
     bytecode:

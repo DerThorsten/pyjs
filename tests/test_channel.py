@@ -39,11 +39,13 @@ async def test_install_from_self_hosted_channel():
 async def test_self_hosted_channel_has_priority():
     """A package in the self-hosted channel wins over the same package in the
     default channels (listed after it), even with a much lower version: the
-    channel generates `tabulate` 0.0.1, conda-forge has 0.9.x."""
+    channel generates `tabulate` 0.0.1, conda-forge has 0.9.x.
+    (The emscripten-forge channel of the build is not listed: mambajs adds
+    the channels of the shipped environment after the requested ones.)"""
     channel = str(pyjs.js.location.origin) + "/test-channel"
     make_args = pyjs.js.Function(
         "spec", "channel",
-        "return [[spec], {channels: [channel, 'https://repo.prefix.dev/emscripten-forge/6x', 'conda-forge']}]",
+        "return [[spec], {channels: [channel, 'conda-forge']}]",
     )
     args = make_args("tabulate", channel)
     installed = pyjs.to_py(await pyjs_core._module.installPackages(args[0], args[1]))

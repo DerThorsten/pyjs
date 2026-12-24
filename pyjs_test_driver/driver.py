@@ -35,6 +35,12 @@ TIMEOUT_S = 30 * 60
 # above the longest single test (installs from the network, the big
 # allocations of test_memory.py).
 SILENCE_S = 5 * 60
+# A runtime with threads needs shared memory, which a browser only gives to a
+# cross-origin isolated page: the server then sends the two headers for it
+# (set by the pixi environment `threads`). The packages the page fetches from
+# other origins (prefix.dev) must then come with CORS headers, which fetch()
+# asks for anyway.
+CROSS_ORIGIN_ISOLATED = os.environ.get("PYJS_TEST_CROSS_ORIGIN_ISOLATED") == "1"
 # Page errors (see run_page) that do not fail a run: messages a browser
 # reports as page error although nothing was thrown and nothing went wrong.
 #   WebKit, XMLHttpRequest.setRequestHeader with a header scripts may not set
@@ -98,6 +104,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         """always revalidate: rebuilt pages / edited tests are picked up"""
         self.send_header("Cache-Control", "no-cache")
+        if CROSS_ORIGIN_ISOLATED:
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         super().end_headers()
 
     def log_message(self, *args):

@@ -155,11 +155,13 @@ for (const [arch, stage] of Object.entries(args.stages)) {
   // the runtime is a classic MODULARIZE script; as ES module it only needs
   // an export (same file, no second link)
   const classic = path.join(target, "pyjs_runtime_browser.js");
-  fs.writeFileSync(
-    path.join(target, "pyjs_runtime_browser.mjs"),
-    fs.readFileSync(classic, "utf8") + "\nexport default createModule;\n"
-  );
-  fs.rmSync(classic);
+  const script = fs.readFileSync(classic, "utf8");
+  fs.writeFileSync(path.join(target, "pyjs_runtime_browser.mjs"), script + "\nexport default createModule;\n");
+  // A runtime with threads keeps the classic script: the web worker of each
+  // thread loads it (`mainScriptUrlOrBlob` in src/runtime.ts).
+  if (!script.includes("ENVIRONMENT_IS_PTHREAD")) {
+    fs.rmSync(classic);
+  }
 }
 
 // 4. package.json, README, LICENSE

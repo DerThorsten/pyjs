@@ -44,6 +44,8 @@
 #include "slot.hpp"
 
 #include <emscripten.h>
+#include <emscripten/promise.h>
+#include <cmath>
 
 #include <cstddef>
 #include <cmath>
@@ -192,6 +194,48 @@ EM_JS(void, pyjs_js_thread_end, (), {
     pyjsCore.threadEnd();
 });
 #endif
+
+// Host hooks for native ports. The caller owns the em_promise_t and must
+// check the current entry before starting an operation that needs a wait.
+EM_JS(int, em_host_suspension_supported, (), {
+    return pyjsCore.jspiEnabled();
+});
+
+EM_JS(int, pyjs_js_can_suspend, (), {
+    return pyjsCore.canRunSync();
+});
+
+extern "C" int em_host_can_suspend()
+{
+    return Py_IsInitialized() && pyjs_js_can_suspend();
+}
+
+EM_JS_DEPS(pyjs_native_promise, "$getPromise");
+EM_JS(int, pyjs_native_await, (int id), {
+    return 0;
+}
+if (typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function") {
+    pyjs_native_await = new WebAssembly.Suspending(function (id) {
+        return pyjsCore.nativeAwait(getPromise(id));
+    });
+}
+);
+
+EM_JS(double, pyjs_native_resume, (int token), {
+    return pyjsCore.nativeResume(token);
+});
+
+// Promise handles are JS allocator indices even on wasm64. NaN signals
+// rejection or a non-suspendable entry, not a valid numeric result.
+extern "C" double em_host_await_number(em_promise_t promise)
+{
+    if (!em_host_can_suspend()) return NAN;
+    PyGILState_STATE gil = PyGILState_Ensure();
+    int token = pyjs_native_await(static_cast<int>(reinterpret_cast<uintptr_t>(promise)));
+    double result = token ? pyjs_native_resume(token) : NAN;
+    PyGILState_Release(gil);
+    return result;
+}
 
 namespace pyjs
 {

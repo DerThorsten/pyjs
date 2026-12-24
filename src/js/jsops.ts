@@ -668,14 +668,82 @@ export function jspiAwait(h: number, out: number): number | Promise<number> {
     return 0;
   }
   const promise = hGet(h);
-  const taskState = wasmExports.pyjs_capture_task_state();
-  if (!taskState) {
+  const task = captureTask();
+  if (!task) {
     fail(new Error("pyjs: run_sync outside of a promising call (or out of memory)"), out);
     return 0;
   }
-  const task: SuspendedTask = { taskState, stackState: new StackState(), ok: false, value: undefined };
-  const token = nextToken++;
-  suspendedTasks.set(token, task);
+  return Promise.resolve(promise).then(
+    (value) => {
+      if (task.generation !== thread.generation) {
+        return NEVER;
+      }
+      task.ok = true;
+      task.value = value;
+      // The promise of an async JavaScript function may resolve to one of
+      // its Python arguments (`async (x) => x`). That is a borrowed proxy,
+      // destroyed one step after the promise settled, which is BEFORE the
+      // suspended task runs again and reads the value. So a proxy of our
+      // own is kept for that moment (released in jspiResume).
+      const state = value !== null && typeof value === "object" ? value[PYPROXY] : undefined;
+      if (state !== undefined && !state.owned && state.ptr !== 0) {
+        task.value = task.copy = value.copy();
+      }
+      return task.token;
+    },
+    (error) => {
+      if (task.generation !== thread.generation) {
+        return NEVER;
+      }
+      task.value = error;
+      return task.token;
+    },
+  );
+}
+
+/** the thread of this worker ended: its suspended calls are gone (thread.ts) */
+export function forgetSuspendedTasks(): void {
+  suspendedTasks.clear();
+}
+
+/** A Python task suspended in run_sync or a native WebGPU wait. */
+interface SuspendedTask {
+  token: number;
+  /** address of its saved thread state (pyjs_capture_task_state) */
+  taskState: number;
+  stackState: StackState;
+  /** how the promise settled: value or error */
+  ok: boolean;
+  value: any;
+  /** an owned PyProxy made to keep `value` usable, destroyed by jspiResume */
+  copy?: any;
+  /** it is the Python code of the thread itself, not a promising call (see captureTask) */
+  ownCodeOfThread: boolean;
+  /** thread.generation when it suspended (see captureTask) */
+  generation: number;
+}
+
+const suspendedTasks = new Map<number, SuspendedTask>();
+let nextToken = 1;
+
+// A thread that ended takes its suspended calls with it (threadEnd): they
+// never resume, the promise they wait for (jspiAwait, nativeAwait) never
+// settles.
+const NEVER = new Promise<number>(() => {});
+
+function captureTask(): SuspendedTask | undefined {
+  const taskState = wasmExports.pyjs_capture_task_state();
+  if (!taskState) return;
+  const task: SuspendedTask = {
+    token: nextToken++,
+    taskState,
+    stackState: new StackState(),
+    ok: false,
+    value: undefined,
+    ownCodeOfThread: false,
+    generation: thread.generation,
+  };
+  suspendedTasks.set(task.token, task);
   // back at the event loop level until the task resumes
   jspi.depth -= 1;
   jspi.canSuspend = false;
@@ -689,67 +757,10 @@ export function jspiAwait(h: number, out: number): number | Promise<number> {
     task.ownCodeOfThread = true;
     runtimeKeepalivePush();
   }
-  // A thread that ended takes its suspended calls with it (threadEnd): they
-  // never resume, the promise below never settles.
-  const generation = thread.generation;
-  const never = new Promise<number>(() => {});
-  return Promise.resolve(promise).then(
-    (value) => {
-      if (generation !== thread.generation) {
-        return never;
-      }
-      task.ok = true;
-      task.value = value;
-      // The promise of an async JavaScript function may resolve to one of
-      // its Python arguments (`async (x) => x`). That is a borrowed proxy,
-      // destroyed one step after the promise settled, which is BEFORE the
-      // suspended task runs again and reads the value. So a proxy of our
-      // own is kept for that moment (released in jspiResume).
-      const state = value !== null && typeof value === "object" ? value[PYPROXY] : undefined;
-      if (state !== undefined && !state.owned && state.ptr !== 0) {
-        task.value = task.copy = value.copy();
-      }
-      return token;
-    },
-    (error) => {
-      if (generation !== thread.generation) {
-        return never;
-      }
-      task.value = error;
-      return token;
-    },
-  );
+  return task;
 }
 
-/** the thread of this worker ended: its suspended calls are gone (thread.ts) */
-export function forgetSuspendedTasks(): void {
-  suspendedTasks.clear();
-}
-
-/** a task suspended in run_sync (jspiAwait), until jspiResume */
-interface SuspendedTask {
-  /** address of its saved thread state (pyjs_capture_task_state) */
-  taskState: number;
-  stackState: StackState;
-  /** how the promise settled: value or error */
-  ok: boolean;
-  value: any;
-  /** an owned PyProxy made to keep `value` usable, destroyed by jspiResume */
-  copy?: any;
-  /** it is the Python code of the thread itself, not a promising call (see jspiAwait) */
-  ownCodeOfThread?: boolean;
-}
-
-const suspendedTasks = new Map<number, SuspendedTask>();
-let nextToken = 1;
-
-/**
- * The second half of run_sync: the task was resumed (it runs again, called by
- * the C side right after pyjs_js_await returned `token`). Put its state back,
- * then write the promise's value / error into `out` (which lives on the
- * task's C stack: only valid after restore()).
- */
-export function jspiResume(token: number, out: number): number {
+function restoreTask(token: number): SuspendedTask {
   const task = suspendedTasks.get(token)!;
   suspendedTasks.delete(token);
   task.stackState.restore();
@@ -760,6 +771,17 @@ export function jspiResume(token: number, out: number): number {
     thread.suspended = false;
     runtimeKeepalivePop();
   }
+  return task;
+}
+
+/**
+ * The second half of run_sync: the task was resumed (it runs again, called by
+ * the C side right after pyjs_js_await returned `token`). Put its state back,
+ * then write the promise's value / error into `out` (which lives on the
+ * task's C stack: only valid after restore()).
+ */
+export function jspiResume(token: number, out: number): number {
+  const task = restoreTask(token);
   if (!task.ok) {
     return fail(task.value, out);
   }
@@ -775,7 +797,29 @@ export function jspiResume(token: number, out: number): number {
   }
 }
 
-/** for tests: the number of tasks suspended in run_sync */
+/** Native callers borrow an Emscripten promise with a numeric result.
+ * Always resume through wasm, even on rejection, to restore both stacks. */
+export function nativeAwait(promise: Promise<number>): number | Promise<number> {
+  const task = captureTask();
+  if (!task) return 0;
+  return promise.then(
+    (value) => {
+      if (task.generation !== thread.generation) {
+        return NEVER;
+      }
+      task.value = value;
+      return task.token;
+    },
+    () => (task.generation !== thread.generation ? NEVER : task.token),
+  );
+}
+
+export function nativeResume(token: number): number {
+  const { value } = restoreTask(token);
+  return typeof value === "number" ? value : NaN;
+}
+
+/** for tests: the number of suspended tasks */
 export function suspendedTaskCount(): number {
   return suspendedTasks.size;
 }

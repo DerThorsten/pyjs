@@ -35,6 +35,17 @@ def _in_thread() -> bool:
     """the caller is a Python thread other than the main one"""
     return threading.current_thread() is not threading.main_thread()
 
+
+def _executor_threads() -> int:
+    """How many threads the executor of the main loop may have
+    (`run_in_executor` without an executor, `asyncio.to_thread`): half of the
+    web workers the runtime has for threads, at least one. The default of a
+    ThreadPoolExecutor is more threads than there are workers (one thread too
+    many raises "can't start new thread"), and its threads never end: it
+    would keep every worker, and no other thread could start."""
+    workers = _module._thread_workers()
+    return max(1, (int(workers.unused) + int(workers.running)) // 2)
+
 # (what `from pyjs.webloop import *` in pyjs/__init__.py makes available as
 # `pyjs.<name>`: without this list every import above would be a public
 # name of pyjs, `pyjs.os`, `pyjs.sys`, ...)
@@ -230,8 +241,14 @@ class WebLoop(asyncio.AbstractEventLoop):
         do here: the loop never stops, they may still be resumed."""
 
     async def shutdown_default_executor(self, timeout=None):
-        """Shut down the executor of `run_in_executor`. There is none: the
-        functions run right away, see `run_in_executor`."""
+        """Shut down the executor of `run_in_executor`. Without threads there
+        is none: the functions run right away, see `run_in_executor`. In a
+        runtime with threads its threads end when their calls are done (this
+        does not wait for them), and the next `run_in_executor` makes a new
+        executor."""
+        executor, self._executor = self._executor, None
+        if executor is not None:
+            executor.shutdown(wait=False)
 
     def _check_closed(self):
         """Used in create_task.
@@ -420,7 +437,9 @@ class WebLoop(asyncio.AbstractEventLoop):
         if _THREADS:
             if executor is None:
                 if self._executor is None:
-                    self._executor = concurrent.futures.ThreadPoolExecutor(thread_name_prefix="asyncio")
+                    self._executor = concurrent.futures.ThreadPoolExecutor(
+                        max_workers=_executor_threads(), thread_name_prefix="asyncio"
+                    )
                 executor = self._executor
             return asyncio.wrap_future(executor.submit(func, *args), loop=self)
         fut = self.create_future()

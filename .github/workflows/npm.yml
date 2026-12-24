@@ -9,6 +9,8 @@ name: CI
 #             with and without JSPI (nothing is compiled here)
 #   bundlers  apps built with vite / webpack / rollup / esbuild / parcel
 #             around the packed package (+ examples/npm-page)
+#   threads   the build with threads (pixi environment `threads`) and the
+#             suite on it, with the thread tests: wasm32, chromium
 #   publish   on release tags (e.g. `6.0.0`, must equal the version in
 #             CMakeLists.txt) or manually (workflow_dispatch with publish=true)
 #
@@ -168,6 +170,42 @@ jobs:
       # the plain page of examples/npm-page (no bundler) with the packed package
       - name: Example page with the npm package
         run: pixi run example-npm-page
+
+  # The build with threads (Python threads = web workers): the pixi environment
+  # `threads` (emscripten 7 and the packages built with pthreads of the
+  # emscripten-forge channel 7x-experimental). Built and tested in one job;
+  # the whole suite runs on it, tests/test_threads.py only here. Not needed
+  # for publishing: the package that is published is the build without threads.
+  threads:
+    name: threads ${{ matrix.wasm }} / chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        wasm: [wasm32]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          cache: true
+          environments: threads
+
+      - name: Install the browser
+        run: pixi run -e threads playwright install --with-deps chromium
+
+      - name: Build pyjs with threads and the npm package
+        run: pixi run -e threads test-package ${{ matrix.wasm }}
+
+      - name: Test (browser main thread + worker)
+        run: pixi run -e threads run-tests ${{ matrix.wasm }} chromium
+
+      - name: Test without JSPI (browser main thread + worker)
+        run: pixi run -e threads run-tests ${{ matrix.wasm }} chromium "main worker" no-jspi
 
   publish:
     needs: [build, test, bundlers]

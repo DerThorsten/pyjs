@@ -398,6 +398,15 @@ Other names of the package: `js`, `jstypes.*`, `pyodide.ffi` / `pyodide.code`
   (`module/pyjs/_threads.py`): never keep a JSProxy in a module variable.
   State all threads must see lives in the wasm memory (e.g.
   `pyjs_jspi_disabled`, set by `Module._jspi_disable`).
+- `initThreads` (`src/js/thread.ts`, main thread, at Python start) works
+  around an emscripten 7.0.5 bug: `PThread.finishedThreads` keeps the address
+  of a thread the main thread joined before it read the thread's "finished"
+  message; the next thread at that address is then left out when a library
+  is loaded (dlopen) and traps in it ("table index is out of bounds"). Not
+  needed with an emscripten that has no such set (emscripten-forge patch
+  0017). Test: `test_library_loaded_while_threads_on_reused_workers_wait`
+  (a library must be new for it: the npm runtime loads the libraries of the
+  installed packages at start, so the test imports a copy of `xxsubtype`).
 - Tests: `tests/test_threads.py` (marker `requires_threads` in
   `tests/helpers.py`; `tests/test_no_threads.py` is the counterpart of the
   default build). Rules there: every wait has a timeout; the main thread

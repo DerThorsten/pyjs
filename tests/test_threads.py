@@ -13,6 +13,7 @@ objects are not. What is tested here:
   side suspended or in its event loop while the other runs
 - strings, which JavaScript decodes from shared memory
 - what a thread leaves behind when it ends, and the reuse of its worker
+- a shared library loaded while threads run
 - `threading` / `queue` / `concurrent.futures` / asyncio between threads
 
 The main thread must never wait for something that needs its own event loop
@@ -26,8 +27,11 @@ is its counterpart there.
 import asyncio
 import concurrent.futures
 import gc
+import importlib.util
 import queue
+import shutil
 import sys
+import tempfile
 import threading
 import time
 
@@ -826,6 +830,68 @@ def test_handles_of_a_thread_end_with_it():
     del keep[:]
     gc.collect()
     assert handle_count() == main_before
+
+
+# ---------------------------------------------------------------------------
+# shared libraries loaded while threads run
+# ---------------------------------------------------------------------------
+async def test_library_loaded_while_threads_on_reused_workers_wait():
+    """A shared library that the main thread loads (dlopen, at `import`) is
+    loaded into every running thread too (each has its own function table),
+    also into a thread on a worker, and at a memory address, that an earlier
+    thread used.
+
+    (emscripten skipped such a thread: it took it for the earlier, finished
+    one. A call into the library then traps there with "table index is out of
+    bounds" while holding the GIL, and everything hangs: so the threads first
+    look whether their worker has the library.)"""
+    spec = importlib.util.find_spec("xxsubtype")
+    if spec is None or not spec.origin.endswith(".so"):
+        pytest.skip("needs the extension module xxsubtype (python-test-modules) as shared library")
+    # the libraries of the installed packages are loaded when the runtime
+    # starts: a copy at another path is a library nobody has loaded yet
+    path = shutil.copy(spec.origin, tempfile.mkdtemp())
+    spec = importlib.util.spec_from_file_location("xxsubtype", path)
+
+    n = await free_workers()
+    # every worker has run a thread that ended and was joined ...
+    at_once(n, lambda i: None)
+    # ... and the main thread has read what the workers posted about that
+    await asyncio.sleep(0.05)
+
+    jobs, results = queue.Queue(), queue.Queue()
+
+    def serve():
+        while (job := jobs.get(timeout=TIMEOUT)) is not None:
+            results.put(job())
+
+    threads = [spawn(serve) for _ in range(n)]
+    try:
+        await asyncio.sleep(0.05)
+        # the main thread loads the library
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert module.spamlist([1, 2]).getstate() == 0
+        # (the barrier: every thread takes one job)
+        together = threading.Barrier(n)
+
+        def job():
+            together.wait(TIMEOUT)
+            # (emscripten's list of the libraries of this worker)
+            if not js.Reflect.has(_module.LDSO.loadedLibsByName, path):
+                return "the library is not loaded in this thread"
+            return module.spamlist([1, 2]).getstate()
+
+        for _ in range(n):
+            jobs.put(job)
+        answers = [results.get(timeout=TIMEOUT) for _ in range(n)]
+    finally:
+        for _ in range(n):
+            jobs.put(None)
+    for thread, box in threads:
+        outcome(thread, box)
+    assert js.Reflect.has(_module.LDSO.loadedLibsByName, path)
+    assert answers == [0] * n
 
 
 # ---------------------------------------------------------------------------

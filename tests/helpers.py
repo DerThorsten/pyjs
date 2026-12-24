@@ -11,6 +11,10 @@ from pyjs.core import _module
 #: in browsers without it and in the run with JSPI switched off
 requires_jspi = pytest.mark.skipif(not pyjs.jspi_enabled(), reason="needs JSPI")
 
+#: for tests of Python threads: skipped in a runtime built without threads
+#: (the default build), see tests/test_threads.py
+requires_threads = pytest.mark.skipif(not pyjs._threads.THREADS, reason="needs a runtime built with threads")
+
 
 def handle_count():
     """how many JavaScript objects Python holds right now (handles in use,

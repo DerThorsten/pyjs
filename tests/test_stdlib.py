@@ -41,6 +41,27 @@ def test_stdlib_option_at_init():
     assert lzma.decompress(lzma.compress(b"x" * 100)) == b"x" * 100
 
 
+def test_shared_library_is_loaded_at_start_or_at_import():
+    """Option `preloadSharedLibs`: the shared libraries of the packages are
+    loaded when the runtime starts (the default in the page's main thread),
+    or each one when python imports it (`dlopen`; the default in a worker)."""
+    preload = getattr(module, "preloadSharedLibs", None)
+    if preload is None:
+        pytest.skip("the runtime does not say whether it preloads")
+    name = "_xxtestfuzz"  # (python-test-modules; nothing else imports it)
+    spec = importlib.util.find_spec(name)
+    if spec is None or name in sys.modules:
+        pytest.skip(f"needs {name}, not imported yet")
+
+    def loaded():
+        # (emscripten's list of the libraries it has loaded)
+        return bool(pyjs.js.Reflect.has(module.LDSO.loadedLibsByName, spec.origin))
+
+    assert loaded() == bool(preload)
+    importlib.import_module(name)
+    assert loaded()
+
+
 async def test_optional_stdlib_installed_on_request():
     """the CJK codecs (not in the page's `stdlib`) are not installed by
     default; installed from the shipped tarball (no solve) by their short

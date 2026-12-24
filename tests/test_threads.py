@@ -28,6 +28,7 @@ import asyncio
 import concurrent.futures
 import gc
 import importlib.util
+import os
 import queue
 import shutil
 import sys
@@ -142,6 +143,27 @@ def test_runtime_has_threads():
     unused, running = workers()
     assert unused >= 1, "no worker pool: Thread.start() would never return"
     assert running == 0
+
+
+async def test_cpu_count_fits_the_worker_pool():
+    """Libraries size their thread pools by the number of cores. With a fixed
+    pool of workers that is too many, so emscripten (emscripten-forge patch
+    0018) reports half of the pool, at most the real number of cores and at
+    least 1, or the Module option `numLogicalCores`: the same in every thread.
+
+    (the driver sets the options: `--option pool=8`, `--option cores=3`)"""
+    reported = getattr(_module.PThread, "numLogicalCores", None)
+    if reported is None:
+        pytest.skip("the runtime was linked with an emscripten without patch 0018")
+    pool = await free_workers()
+    override = getattr(_module, "numLogicalCores", None)
+    if override is None:
+        expected = max(1, min(int(js.navigator.hardwareConcurrency), pool // 2))
+    else:
+        expected = int(override)
+    assert os.cpu_count() == expected
+    assert in_thread(os.cpu_count) == expected
+    assert at_once(pool, lambda i: os.cpu_count()) == [expected] * pool
 
 
 # ---------------------------------------------------------------------------

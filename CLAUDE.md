@@ -407,6 +407,11 @@ Other names of the package: `js`, `jstypes.*`, `pyodide.ffi` / `pyodide.code`
   0017). Test: `test_library_loaded_while_threads_on_reused_workers_wait`
   (a library must be new for it: the npm runtime loads the libraries of the
   installed packages at start, so the test imports a copy of `xxsubtype`).
+- `os.cpu_count()` = half of the pool (emscripten-forge patch 0018,
+  `Module.numLogicalCores` overrides): `test_cpu_count_fits_the_worker_pool`,
+  skipped with an emscripten without the patch. Other pool sizes / the
+  override: `python -m pyjs_test_driver run <page> --option pool=8` /
+  `--option cores=3` (`pyjs_test_driver/web/npm_page.js`).
 - Tests: `tests/test_threads.py` (marker `requires_threads` in
   `tests/helpers.py`; `tests/test_no_threads.py` is the counterpart of the
   default build). Rules there: every wait has a timeout; the main thread

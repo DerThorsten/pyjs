@@ -283,7 +283,17 @@ export function installModuleApi(): void {
   /** switch JSPI off: pyjs then behaves like in a browser without it (tests) */
   Module._jspi_disable = () => {
     jspi.disabled = true;
+    // (for the threads started from now on: see threadBegin in thread.ts)
+    wasmExports.pyjs_set_jspi_disabled();
   };
+  /**
+   * for tests, in a runtime with threads: how many web workers of the pool
+   * are free / run a thread (undefined without threads)
+   */
+  Module._thread_workers = () =>
+    typeof PThread === "undefined"
+      ? undefined
+      : { unused: PThread.unusedWorkers.length, running: Object.keys(PThread.pthreads).length };
   /**
    * for tests: how many Python call stacks are suspended in run_sync, and how
    * many of them have data on the C stack (see stack_state.ts)

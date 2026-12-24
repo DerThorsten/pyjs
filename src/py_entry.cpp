@@ -529,6 +529,22 @@ extern "C"
 #endif
     }
 
+    // JSPI was switched off at runtime (Module._jspi_disable, for the tests).
+    // Kept here, not only in JavaScript: in a runtime with threads every
+    // thread has JavaScript state of its own, the wasm memory is what they
+    // share (threadBegin in src/js/thread.ts reads it).
+    static int g_jspi_disabled = 0;
+
+    EMSCRIPTEN_KEEPALIVE void pyjs_set_jspi_disabled()
+    {
+        g_jspi_disabled = 1;
+    }
+
+    EMSCRIPTEN_KEEPALIVE int pyjs_jspi_disabled()
+    {
+        return g_jspi_disabled;
+    }
+
     // set an environment variable (both: addresses of NUL terminated strings).
     // Python reads its configuration (PYTHONHOME, PYTHONPATH, ...) from the
     // environment when it starts, so this is called before pyjs_start_python.

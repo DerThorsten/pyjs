@@ -52,7 +52,11 @@ export function threadBegin(): void {
   // (emscripten sets this when it started the thread through
   // WebAssembly.promising)
   const stackBase = wasmExports.emscripten_stack_get_base;
-  thread.promising = jspi.supported && PThread.entryIsPromising === true && typeof stackBase === "function";
+  // (JSPI switched off in the main thread, Module._jspi_disable: the flag
+  // lives in the shared memory)
+  jspi.disabled = wasmExports.pyjs_jspi_disabled() !== 0;
+  thread.promising =
+    jspi.supported && !jspi.disabled && PThread.entryIsPromising === true && typeof stackBase === "function";
   if (thread.promising) {
     enterThreadTask(Number(stackBase()));
     wasmExports.pyjs_enter_base_task();

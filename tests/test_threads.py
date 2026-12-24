@@ -24,6 +24,7 @@ In a runtime without threads all of this is skipped; tests/test_no_threads.py
 is its counterpart there.
 """
 
+import _thread
 import asyncio
 import concurrent.futures
 import gc
@@ -914,6 +915,109 @@ async def test_library_loaded_while_threads_on_reused_workers_wait():
         outcome(thread, box)
     assert js.Reflect.has(_module.LDSO.loadedLibsByName, path)
     assert answers == [0] * n
+
+
+# Two shared libraries (wasm32, built with threads), the second needs the
+# first:
+#   libpyjs_test_needed.so:  int pyjs_test_needed_value(void) { return 42; }
+#   pyjs_test_needs.so:      a python module, value() returns
+#                            pyjs_test_needed_value()
+# built with `emcc -pthread -fPIC -O1 -sSIDE_MODULE=1`, the second with the
+# first on its command line.
+NEEDED_SO = (
+    "AGFzbQEAAAAAGAhkeWxpbmsuMAEEAAAAAAYHBndhc20zMgEOA2AAAX9gAABgAn9/AX8CRwMDZW52"
+    "Bm1lbW9yeQIDAICABANlbnYMcHRocmVhZF9zZWxmAAADZW52G2Vtc2NyaXB0ZW5fYnVpbHRpbl9t"
+    "ZW1hbGlnbgACAwUEAQABAAYGAX8BQQALB1wEEV9fd2FzbV9jYWxsX2N0b3JzAAIWcHlqc190ZXN0"
+    "X25lZWRlZF92YWx1ZQADFF9lbXNjcmlwdGVuX3Rsc19mcmVlAAQUX2Vtc2NyaXB0ZW5fdGxzX2lu"
+    "aXQABQo9BAIACwQAQSoLAgALMAEDf0EAIQAQACIBKAJkIgIEQCABQQA2AmQgAg8LIwAEf0EBJABB"
+    "AEEAEAEFIAALCw=="
+)
+NEEDS_SO = (
+    "AGFzbQEAAAAAMwhkeWxpbmsuMAEFlAEEAQACGAEWbGlicHlqc190ZXN0X25lZWRlZC5zbwYHBndh"
+    "c20zMgETBGAAAX9gAABgAX8Bf2ACf38BfwLcAQkDZW52Bm1lbW9yeQIDAYCABANlbnYZX19pbmRp"
+    "cmVjdF9mdW5jdGlvbl90YWJsZQFwAAEDZW52DV9fbWVtb3J5X2Jhc2UDfwADZW52DF9fdGFibGVf"
+    "YmFzZQN/AANlbnYQUHlNb2R1bGVEZWZfSW5pdAACA2VudhZweWpzX3Rlc3RfbmVlZGVkX3ZhbHVl"
+    "AAADZW52D1B5TG9uZ19Gcm9tTG9uZwACA2VudgxwdGhyZWFkX3NlbGYAAANlbnYbZW1zY3JpcHRl"
+    "bl9idWlsdGluX21lbWFsaWduAAMDCAcBAQEAAwEABgYBfwFBAAsHdwURX193YXNtX2NhbGxfY3Rv"
+    "cnMABRZQeUluaXRfcHlqc190ZXN0X25lZWRzAAgUX2Vtc2NyaXB0ZW5fdGxzX2ZyZWUAChRfZW1z"
+    "Y3JpcHRlbl90bHNfaW5pdAALGF9fd2FzbV9hcHBseV9kYXRhX3JlbG9jcwAGCAEHCQcBACMBCwEJ"
+    "DAECCvABBwIAC0cAIwAjADYCNCMAIwBBFWo2AjgjAEFAayMAQeAAajYCACMAIwBBgAFqNgJEIwAj"
+    "AEEQajYCYCMAIwE2AmQjACMAQRVqNgJsC14BAX8CQAJAAkAjAEGQAWoiAEEAQQH+SAIADgIAAQIL"
+    "IwBBAEEW/AgAACMAQSBqQQBB8AD8CAEAIABBAv4XAgAgAEF//gACABoMAQsgAEEBQn/+AQIAGgv8"
+    "CQD8CQELCQAjAEEgahAACwYAEAEQAgsCAAswAQN/QQAhABADIgEoAmQiAgRAIAFBADYCZCACDwsj"
+    "AgR/QQEkAkEAQQAQBAUgAAsLC4sBAgEWcHlqc190ZXN0X25lZWRzAHZhbHVlAAFwAAAAcAAAAAAA"
+    "AAAAAAAAAAAAAAAAAAAAFQAAAAAAAABgAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAA"
+    "AAAAAAAABAAAABUAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAEAAAAAAAAAAAAAAA=="
+)
+
+
+def test_library_loaded_while_threads_start():
+    """The main thread loads a library while threads start. A thread that
+    starts loads every library the program has; one of them needs another
+    one (found on LD_LIBRARY_PATH), which the thread reads through the main
+    thread.
+
+    (While it waited for that, the thread also served the main thread's
+    request to load the new library, which went through the same list: it
+    took the library it was just reading for loaded and failed on the next
+    one, "undefined symbol", which then stayed unusable in that thread.)"""
+    if sys.maxsize > 2**32:
+        pytest.skip("the libraries of this test are wasm32")
+    # (fixed in emscripten's libc by emscripten-forge patch 0019, which
+    # nothing shows at run time: patch 0018 of the same build does. Without
+    # the fix the test hangs.)
+    if getattr(_module.PThread, "numLogicalCores", None) is None:
+        pytest.skip("the runtime was linked with an emscripten without patches 0018 / 0019")
+    import base64
+
+    def write(name):
+        folder = tempfile.mkdtemp()
+        with open(os.path.join(folder, name), "wb") as file:
+            file.write(base64.b64decode(NEEDS_SO if name == "pyjs_test_needs.so" else NEEDED_SO))
+        return folder
+
+    def load(folder):
+        path = os.path.join(folder, "pyjs_test_needs.so")
+        spec = importlib.util.spec_from_file_location("pyjs_test_needs", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return path, module
+
+    def usable(path):
+        # (emscripten's entry for a library of this worker has its exports
+        # once the library is loaded)
+        code = "return typeof module.LDSO.loadedLibsByName[path]?.exports === 'object';"
+        return js.Function("module", "path", code)(_module, path)
+
+    needed = write("libpyjs_test_needed.so")
+    before = os.environ.get("LD_LIBRARY_PATH", "")
+    os.environ["LD_LIBRARY_PATH"] = f"{needed}:{before}"
+    try:
+        path, module = load(write("pyjs_test_needs.so"))
+        assert module.value() == 42
+        another = write("pyjs_test_needs.so")
+
+        go = threading.Event()
+        answers = queue.Queue()
+
+        def body():
+            go.wait(TIMEOUT)
+            if not usable(path):
+                answers.put("the library is not usable in this thread")
+            else:
+                answers.put(module.value())
+
+        n, _ = workers()
+        # (not threading.Thread: its start() waits until the thread runs)
+        threads = [_thread.start_joinable_thread(body) for _ in range(n)]
+        # the main thread loads a library right away
+        assert load(another)[1].value() == 42
+        go.set()
+        for thread in threads:
+            thread.join(TIMEOUT)
+        assert [answers.get(timeout=TIMEOUT) for _ in range(n)] == [42] * n
+    finally:
+        os.environ["LD_LIBRARY_PATH"] = before
 
 
 # ---------------------------------------------------------------------------

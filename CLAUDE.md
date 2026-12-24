@@ -407,6 +407,11 @@ Other names of the package: `js`, `jstypes.*`, `pyodide.ffi` / `pyodide.code`
   0017). Test: `test_library_loaded_while_threads_on_reused_workers_wait`
   (a library must be new for it: the npm runtime loads the libraries of the
   installed packages at start, so the test imports a copy of `xxsubtype`).
+- A thread that starts while the main thread loads a library
+  (emscripten-forge patch 0019, in libc: no workaround here):
+  `test_library_loaded_while_threads_start`, with two tiny wasm32 libraries
+  inside the test file; it hangs without the patch, so it is skipped unless
+  patch 0018 (same compiler build) is there.
 - `os.cpu_count()` = half of the pool (emscripten-forge patch 0018,
   `Module.numLogicalCores` overrides): `test_cpu_count_fits_the_worker_pool`,
   skipped with an emscripten without the patch. Other pool sizes / the

@@ -197,7 +197,7 @@ EM_JS(void, pyjs_js_thread_end, (), {
 
 // Host hooks for native ports. The caller owns the em_promise_t and must
 // check the current entry before starting an operation that needs a wait.
-EM_JS(int, em_host_suspension_supported, (), {
+EM_JS(int, pyjs_js_suspension_supported, (), {
     return pyjsCore.jspiEnabled();
 });
 
@@ -205,9 +205,35 @@ EM_JS(int, pyjs_js_can_suspend, (), {
     return pyjsCore.canRunSync();
 });
 
+// In a runtime with threads the answer depends on the thread, and is only
+// known once the JavaScript half of the thread is set up (use_js). A native
+// library may be the first in a thread to get here, also without the GIL.
+static void native_use_js()
+{
+#ifdef __EMSCRIPTEN_PTHREADS__
+    if (Py_IsInitialized())
+    {
+        PyGILState_STATE gil = PyGILState_Ensure();
+        pyjs::use_js();
+        PyGILState_Release(gil);
+    }
+#endif
+}
+
+extern "C" int em_host_suspension_supported()
+{
+    native_use_js();
+    return pyjs_js_suspension_supported();
+}
+
 extern "C" int em_host_can_suspend()
 {
-    return Py_IsInitialized() && pyjs_js_can_suspend();
+    if (!Py_IsInitialized())
+    {
+        return 0;
+    }
+    native_use_js();
+    return pyjs_js_can_suspend();
 }
 
 EM_JS_DEPS(pyjs_native_promise, "$getPromise");

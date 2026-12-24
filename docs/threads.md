@@ -123,5 +123,5 @@ thread uses it or not.
   if no thread runs, and runs in the later thread otherwise.
 - Shared libraries of packages (`.so`) are loaded in every worker;
   emscripten calls dynamic linking with threads experimental.
-- Only Chromium is tested; wasm64 and other embedders than the npm package
-  are not.
+- Only Chromium is tested (wasm32 and wasm64); Firefox, WebKit and other
+  embedders than the npm package are not.

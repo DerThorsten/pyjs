@@ -184,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wasm: [wasm32]
+        wasm: [wasm32, wasm64]
 
     steps:
       - uses: actions/checkout@v4

@@ -369,6 +369,45 @@ Other names of the package: `js`, `jstypes.*`, `pyodide.ffi` / `pyodide.code`
   it slices `Uint8Array.to_py()` results, so `TypedArrayBuffer` supports
   memoryview-style indexing (`module/pyjs/convert.py`).
 
+## Threads (`pixi run -e threads ...`, experimental)
+
+- A build of its own next to the default one: pixi environment `threads`
+  (feature `threads`: `emscripten-core 7.0.5` of the emscripten-forge channel
+  `7x-experimental`, whose thread start is patched for JSPI) with
+  `host-<arch>-threads` / `npm-env-<arch>-threads` (feature `abi-threads`:
+  `emscripten-abi 7.0.5 pthreads_*`; the python there is the split one:
+  feature `npm-env-threads`). Same tasks: the environment sets
+  `PYJS_VARIANT=-threads` (suffix of the env names and of `build_root`),
+  `PYJS_THREADS=ON` (cmake), `PYJS_CHANNEL`,
+  `PYJS_TEST_CROSS_ORIGIN_ISOLATED=1` (the driver sends COOP / COEP). The
+  default environment sets only `PYJS_CHANNEL`. Output: `build_root-threads/`.
+  A nested `pixi run` in a task must pass `-e $PIXI_ENVIRONMENT_NAME`.
+- cmake: `PYJS_THREADS` (`-pthread` PUBLIC on `pyjs`; also on when the
+  compiler flags have `-pthread`), on the runtime
+  `-sPTHREAD_POOL_SIZE="Module['pthreadPoolSize']??4"` (`PYJS_PTHREAD_POOL_SIZE`),
+  `-sPTHREAD_POOL_SIZE_STRICT=2` (a thread beyond the pool: `RuntimeError:
+  can't start new thread`, no deadlock) and `INCOMING_MODULE_JS_API` +
+  `mainScriptUrlOrBlob`: the npm package keeps the classic
+  `pyjs_runtime_browser.js` of a runtime with threads (`npm/build.mjs`) and
+  passes its url (the workers cannot load the `.mjs`; without it they load
+  `/undefined`).
+- Each Python thread = a web worker with its own JS half (`src/js/thread.ts`):
+  handles, scratch, `jspi` state. A JSProxy belongs to its thread (`owner`
+  in `src/js_proxy.cpp`), `globalThis` / Module are handles 1 / 2 everywhere.
+  Module level JS helpers of `module/pyjs` are `per_thread`
+  (`module/pyjs/_threads.py`): never keep a JSProxy in a module variable.
+  State all threads must see lives in the wasm memory (e.g.
+  `pyjs_jspi_disabled`, set by `Module._jspi_disable`).
+- Tests: `tests/test_threads.py` (marker `requires_threads` in
+  `tests/helpers.py`; `tests/test_no_threads.py` is the counterpart of the
+  default build). Rules there: every wait has a timeout; the main thread
+  never blocks on something that needs its own event loop (a thread starting
+  a thread, a worker of an unjoined thread coming back): `in_thread_async` /
+  `free_workers`. `Module._thread_workers()` = pool counts.
+  `pixi run -e threads run-tests wasm32 chromium main jspi test_threads`.
+- Docs: `docs/threads.md` (what a page needs, the pool, what works, limits).
+- CI: job `threads` in `npm.yml` (wasm32, chromium, JSPI and no-jspi).
+
 ## npm package (`npm/`, `pixi run npm-package`)
 
 - One package with both builds: `.` (= wasm32), `./wasm32`, `./wasm64`; name via

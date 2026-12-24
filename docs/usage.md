@@ -8,6 +8,9 @@ Three ways to bring pyjs into a web page:
 - [C++ / static library](cpp.md) (advanced): deploying the raw runtime, or
   embedding pyjs into your own WebAssembly program
 
+Python threads need a build of their own: [threads](threads.md)
+(experimental).
+
 ```{toctree}
 :maxdepth: 2
 :hidden:
@@ -15,4 +18,5 @@ Three ways to bring pyjs into a web page:
 npm
 cdn
 cpp
+threads
 ```

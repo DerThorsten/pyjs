@@ -30,6 +30,12 @@ goes to `build_root/` (`build_<wasm>/` = cmake build dir, `npm/`, `pages/`,
 ...); `pixi run clean` deletes it. To work by hand (node / npm, empack,
 playwright, ...): `pixi shell`.
 
+The build with threads ([threads](threads.md)) is the same tasks in the
+environment `threads`: `pixi run -e threads test wasm32`. It has environments
+of its own (`threads`, `host-<wasm>-threads`, `npm-env-<wasm>-threads`:
+emscripten 7 and packages built with pthreads) and writes to
+`build_root-threads/`.
+
 A local recipe build (e.g. a new python from emscripten-forge/recipes): put
 its output dir first in `channels` of `pixi.toml`, then `pixi run ...`
 (re-solves `pixi.lock`).

@@ -72,7 +72,18 @@ pixi run test wasm32 "chromium firefox webkit"
 pixi run bench wasm32                   # FFI / asyncio benchmarks
 pixi run docs                           # sphinx docs + playground
 pixi run npm-package                    # npm package
+pixi run -e threads test wasm32         # the build with threads + its tests
 ```
 
 See [development](https://emscripten-forge.github.io/pyjs/development.html)
 for details.
+
+### Threads (experimental)
+
+A second build has Python threads (`threading`, `concurrent.futures`,
+`asyncio.to_thread`): every thread is a web worker, with JavaScript objects of
+its own. It needs a cross-origin isolated page (`Cross-Origin-Opener-Policy:
+same-origin`, `Cross-Origin-Embedder-Policy: require-corp`), has a fixed pool
+of workers (4, Module option `pthreadPoolSize`), and a thread can only wait
+for JavaScript promises with JSPI. See
+[threads](https://emscripten-forge.github.io/pyjs/threads.html).

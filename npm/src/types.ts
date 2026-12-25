@@ -269,6 +269,12 @@ export interface PyjsModule {
    * entry it was loaded from (`.` / `./wasm32` or `./wasm64`)
    */
   readonly pyjsArch: "wasm32" | "wasm64";
+  /**
+   * whether the shared libraries of packages are loaded when they are
+   * installed (true) or by python at import (false), see the option
+   * `preloadSharedLibs`
+   */
+  readonly preloadSharedLibs: boolean;
   /** python version of the runtime, e.g. `[3, 14, 3]` */
   readonly pythonVersion: number[];
 
@@ -328,7 +334,10 @@ export interface IInitializeOptions extends IAssetsOptions {
   channels?: string[];
   /**
    * Preload the shared libraries of the packages (default: true in the main
-   * thread, false in a worker: there `dlopen` can compile synchronously)
+   * thread, false in a worker: there `dlopen` can compile synchronously).
+   * false: nothing is loaded at start, each library when python imports it.
+   * In the page's main thread browsers limit synchronous compilation
+   * (Chromium: 8 MB of wasm), so false only works there with small libraries.
    */
   preloadSharedLibs?: boolean;
   /**

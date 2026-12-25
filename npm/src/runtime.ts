@@ -575,6 +575,7 @@ export async function initialize(arch: Arch, options: IInitializeOptions = {}): 
   // (later installs do not add to them)
   Object.defineProperty(Module, "initTimings", { value: finishTimings(timings), enumerable: true });
 
+  Object.defineProperty(Module, "preloadSharedLibs", { value: state.preload, enumerable: true });
   Object.defineProperty(Module, "pyjsArch", { value: arch, enumerable: true });
   Object.defineProperty(Module, "pythonVersion", { value: state.pythonVersion, enumerable: true });
   attachInstallers(state);

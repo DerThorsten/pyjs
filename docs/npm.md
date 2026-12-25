@@ -159,7 +159,15 @@ const pyjs = await initializePyjsRuntime({
 
 The package works in the main thread and in module workers
 (`new Worker(url, { type: "module" })`). In a worker the shared libraries of
-packages are not preloaded (`dlopen` can compile synchronously there).
+packages are not preloaded (`dlopen` can compile synchronously there): no
+library is loaded when the runtime starts, each one when Python imports it.
+`preloadSharedLibs` chooses explicitly (`pyjs.preloadSharedLibs` says what is
+in effect). `false` in the page's main thread only works with small
+libraries: browsers limit synchronous compilation there (Chromium refuses
+modules over 8 MB, the import then fails). Everything else that happens at
+start is not compilation and is the same in both modes: the packages are
+downloaded and unpacked into the file system, Python starts, and in a build
+with threads the workers of the pool load the runtime.
 
 Several workers: compile the runtime wasm once and post it to them, each
 worker then instantiates it without compiling again:

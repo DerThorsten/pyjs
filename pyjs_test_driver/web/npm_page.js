@@ -14,6 +14,12 @@ export async function createPyjs(options) {
   return initializePyjsRuntime({
     packages: PACKAGES,
     preloadSharedLibs: options.preload,
+    // tests/test_threads.py (the number of cores python sees): run with
+    // `--option pool=8` / `--option cores=3`
+    moduleOptions: {
+      ...(options.pool && { pthreadPoolSize: Number(options.pool) }),
+      ...(options.cores && { numLogicalCores: Number(options.cores) }),
+    },
     // tests/npm/test_install.py: a pinned package (no solver) from the
     // driver's test channel, installed together with the solved ones
     urls: [`/test-channel/emscripten-${arch}/pyjs-test-channel-arch-1.0.0-0.tar.bz2`],

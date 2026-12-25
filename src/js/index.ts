@@ -53,7 +53,7 @@ import {
 import { canRunSync, jspiEnabled, syncEnter, syncLeave } from "./jspi";
 import { initPyProxy, taskDone } from "./pyproxy";
 import { bindPython, installModuleApi } from "./runtime";
-import { threadBegin, threadEnd } from "./thread";
+import { initThreads, threadBegin, threadEnd } from "./thread";
 
 let initialized = false;
 
@@ -67,6 +67,7 @@ pyjsCore = {
     if (!initialized) {
       initScratch();
       initPyProxy();
+      initThreads();
       initialized = true;
     }
   },

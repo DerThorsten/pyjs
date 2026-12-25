@@ -70,6 +70,13 @@ const pyjs = await initializePyjsRuntime({ moduleOptions: { pthreadPoolSize: 8 }
 worker loads the runtime script and costs memory and start-up time, whether a
 thread uses it or not.
 
+**The number of cores** Python sees (`os.cpu_count()`, and with it the thread
+pools of libraries that start one thread per core) is half of the pool: 2
+with the default pool, never more than the machine has, at least 1. The
+Module option `numLogicalCores` sets another number. (This needs the
+emscripten of the emscripten-forge channel with its patch 0018; an older one
+reports the cores of the machine, which is more than the pool can run.)
+
 ## What works in a thread
 
 - **JavaScript**, with the objects of the thread's own worker: `pyjs.js`

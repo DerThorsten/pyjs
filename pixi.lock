@@ -286,7 +286,7 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-3.14.3-h_3dee405_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zlib-static-1.3.2-h869c51a_1.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/zstd-static-1.6.0-h42e5beb_0.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_16.conda
   host-wasm64:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -336,7 +336,7 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-3.14.3-h_3a8e228_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zlib-static-1.3.2-h50024e9_1.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/zstd-static-1.6.0-h615f60b_0.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_16.conda
   npm-env-wasm32:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -364,7 +364,7 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-sqlite3-3.14.3-h_28563c6_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-ssl-3.14.3-h_28563c6_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm32/python-test-modules-3.14.3-h_28563c6_14_cp314.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_16.conda
   npm-env-wasm64:
     channels:
     - url: https://repo.prefix.dev/emscripten-forge/6x/
@@ -392,7 +392,7 @@ environments:
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-sqlite3-3.14.3-h_254c352_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-ssl-3.14.3-h_254c352_14_cp314.conda
       - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/emscripten-wasm64/python-test-modules-3.14.3-h_254c352_14_cp314.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_16.conda
   threads:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -507,7 +507,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_16.conda
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/accessible-pygments-0.0.5-pyh5ded981_2.conda
@@ -610,7 +610,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/websockets-17.4-py314hb910c9e_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/yaml-0.2.7-h4c53d1a_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_15.conda
+      - conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_16.conda
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -4482,35 +4482,33 @@ packages:
   run_exports: {}
   size: 515251
   timestamp: 1797498898911
-- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_15.conda
-  sha256: 0e6d83331bb0f49152e735f12a28fcfda3892a7ac863693ec78fb96b0aafa665
-  md5: 200607ba424453465366c9d9cb69a554
-  attestations_sha256: bfbbc8bf49fdbebe9f20b36027d8b7e5d4c5ae0af2ab7058dd8893849bd5e0df
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/linux-64/emscripten-core-7.0.5-hb0f4dca_16.conda
+  sha256: f3e32f9ae22261fb3f6877af874009cbd3d13a3846a5b2e849388c92918bba73
+  md5: 11f4793299ebeba87f407adb6f93cfaa
+  attestations_sha256: a8c87e2d51ff9af595122009b603a1b49a6d106f0cac5858eb0be59df4472f1b
   depends:
   - python >=3.13
   - nodejs >=22
   license: MIT
   run_exports: {}
-  size: 352271020
-  timestamp: 1798054504149
-- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_15.conda
-  sha256: 71150518d3d49200de020c95b1834b325a3ba7bfba54f5366c8ebc24251ccce3
-  md5: 8b19d75d1222545c8d093e8ce72bb960
-  attestations_sha256: dc9421b261ae907922012e7167cde72f10e2a5660b7c1005d95444b9b46c1ce2
+  size: 352277365
+  timestamp: 1798135432052
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/noarch/emscripten-abi-7.0.5-pthreads_16.conda
+  sha256: 898cc0b7ca36ca04de8c3f0d93404b37f443057b142d576da109928087a0f545
+  md5: ee6167847f014430353876a62f4e6e8d
   track_features:
   - emscripten-abi-p-0
   license: MIT
   run_exports: {}
-  size: 23936
-  timestamp: 1798054504149
-- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_15.conda
-  sha256: 896300e3e7f00a3f1137c064e16ebc7416e755f635c315572c881c74efe93247
-  md5: 611816924670815811aa033fa880d34e
-  attestations_sha256: c88402b342341879b7ba2990fff777ec154993b4b8b9c1bb8ed6f84d4526a01b
+  size: 27882
+  timestamp: 1798135234081
+- conda: https://repo.prefix.dev/emscripten-forge/7x-experimental/osx-arm64/emscripten-core-7.0.5-h60d57d3_16.conda
+  sha256: 09ac2aa134b6f9f32b55392b94d3a9b5913d1a92bad1b406b84912fd5ec183e2
+  md5: 9e265e738c18201a39272d5a81e10053
   depends:
   - python >=3.13
   - nodejs >=22
   license: MIT
   run_exports: {}
-  size: 648649787
-  timestamp: 1798054891956
+  size: 648658395
+  timestamp: 1798135234081

@@ -32,6 +32,29 @@ if (jspi.supported) {
   Module.pthreadEntryPromising = true;
 }
 
+/**
+ * Called in the main thread when Python starts. Works around a bug of
+ * emscripten 7.0.5 (dynamic linking with threads; not needed any more with
+ * patch 0017 of the emscripten-forge package, which removes that set):
+ *
+ * A library the main thread loads (dlopen) is loaded into every running
+ * thread, except those in PThread.finishedThreads: threads that have ended
+ * and are not joined yet, by address. A thread gets into the set by a message
+ * of its worker, which the main thread reads in its event loop. When the main
+ * thread has joined the thread before that (Thread.join), the address stays
+ * in the set for good, and the next thread at that address (usually the next
+ * one on that worker) never gets a library that is loaded while it runs: a
+ * call into it traps ("table index is out of bounds").
+ *
+ * So nobody is left out. A thread that has ended refuses the request at once
+ * (its mailbox is closed), nothing waits for it.
+ */
+export function initThreads(): void {
+  if (!inThreadWorker && typeof PThread !== "undefined" && PThread.finishedThreads) {
+    PThread.finishedThreads.has = () => false;
+  }
+}
+
 let workerReady = false;
 
 /** the thread of this worker uses JavaScript for the first time */
